@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speaking Pastel - Học Thuộc Lòng Part 1 & Part 2</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        pink: {
+                            50: '#fff5f7',
+                            100: '#fce7f3',
+                            200: '#fbcfe8',
+                            300: '#f9a8d4',
+                            400: '#f472b6',
+                            500: '#ec4899',
+                            600: '#db2777',
+                            700: '#be185d',
+                        },
+                        charcoal: '#2d2629'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #fff5f7;
+            color: #2d2629;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #fff5f7;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #fbcfe8;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f472b6;
+        }
+
+        /* Blur effect for Memorize Mode */
+        .blur-word {
+            filter: blur(5px);
+            background-color: #fce7f3;
+            color: transparent;
+            text-shadow: 0 0 8px rgba(219, 39, 119, 0.45);
+            border-radius: 5px;
+            padding: 0 4px;
+            cursor: pointer;
+            transition: all 0.22s ease;
+            user-select: none;
+            display: inline-block;
+        }
+        .blur-word:hover, .blur-word.revealed {
+            filter: none;
+            background-color: #fce7f3;
+            color: #db2777;
+            text-shadow: none;
+        }
+
+        /* Smooth Fade-in Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.22s ease-out forwards;
+        }
+
+        /* Active Speaking Pulse */
+        @keyframes pulsePink {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(219, 39, 119, 0.45); }
+            50% { box-shadow: 0 0 0 6px rgba(219, 39, 119, 0); }
+        }
+        .speaking-active {
+            animation: pulsePink 1.4s infinite;
+            background-color: #db2777 !important;
+            color: white !important;
+            border-color: #db2777 !important;
+        }
+
+        /* Hide horizontal scrollbar while allowing scroll */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-pink-100 sticky top-0 z-30 shadow-2xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand & Mobile Menu -->
+            <div class="flex items-center gap-3">
+                <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-xl text-pink-600 bg-pink-50 hover:bg-pink-100 transition" aria-label="Mở danh sách chủ đề">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-400 to-pink-600 flex items-center justify-center text-white shadow-md shadow-pink-200 shrink-0">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="font-display font-extrabold text-lg sm:text-xl text-charcoal leading-tight">
+                        Speaking <span class="text-pink-600">Pastel</span>
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-gray-500">Part 1 (9 Chủ đề) & Part 2 (18 Tình huống)</p>
+                </div>
+            </div>
+
+            <!-- Overall Progress Pill -->
+            <div class="flex items-center gap-3">
+                <div class="bg-pink-50 border border-pink-200 px-3.5 py-1.5 rounded-full flex items-center gap-2.5 shadow-2xs">
+                    <div class="flex items-center gap-1.5 text-pink-600 font-bold text-xs sm:text-sm">
+                        <i data-lucide="heart" class="w-4 h-4 fill-pink-500 text-pink-500"></i>
+                        <span id="overall-progress-text">Đã thuộc: 0/27</span>
+                    </div>
+                    <div class="w-16 sm:w-24 h-2 bg-pink-200/80 rounded-full overflow-hidden">
+                        <div id="overall-progress-bar" class="h-full bg-gradient-to-r from-pink-400 to-pink-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Big Part 1 / Part 2 Switcher Bar -->
+        <div class="bg-pink-50/70 border-t border-pink-100">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+                <!-- Part Switcher Tabs -->
+                <div class="grid grid-cols-2 gap-2 bg-white p-1 rounded-2xl border border-pink-200/80 shadow-2xs flex-1 max-w-2xl">
+                    <button id="tab-part1" onclick="switchPart('part1')" class="flex items-center justify-center gap-2 py-2 px-3 rounded-xl font-display font-bold text-xs sm:text-sm transition-all bg-gradient-to-r from-pink-500 to-pink-600 text-white shadow-sm">
+                        <i data-lucide="message-circle" class="w-4 h-4 shrink-0"></i>
+                        <span class="truncate">Part 1: Social Interaction (9 Chủ đề)</span>
+                    </button>
+                    <button id="tab-part2" onclick="switchPart('part2')" class="flex items-center justify-center gap-2 py-2 px-3 rounded-xl font-display font-bold text-xs sm:text-sm transition-all text-charcoal hover:bg-pink-50">
+                        <i data-lucide="lightbulb" class="w-4 h-4 shrink-0 text-pink-500"></i>
+                        <span class="truncate">Part 2: Solution Discussion (18 Tình huống)</span>
+                    </button>
+                </div>
+
+                <!-- Quick Search Bar -->
+                <div class="relative w-full sm:w-64 lg:w-72">
+                    <i data-lucide="search" class="w-4 h-4 text-pink-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input id="search-input" type="text" oninput="handleSearch(this.value)" placeholder="Tìm chủ đề hoặc từ khóa..." class="w-full pl-9 pr-8 py-2 rounded-2xl bg-white border border-pink-200 text-xs sm:text-sm text-charcoal placeholder-gray-400 focus:outline-none focus:border-pink-400 focus:ring-2 focus:ring-pink-200 transition">
+                    <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-pink-600 p-0.5">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 flex gap-6 relative">
+        
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebar-backdrop" class="fixed inset-0 bg-charcoal/30 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity"></div>
+
+        <!-- Left Sidebar: Topic/Situation Selector -->
+        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-80 bg-white lg:bg-transparent border-r lg:border-none border-pink-100 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out flex flex-col h-full lg:h-[calc(100vh-9.5rem)] lg:sticky lg:top-34 shrink-0">
+            <div class="bg-white rounded-none lg:rounded-3xl shadow-xs border border-pink-100 flex flex-col h-full overflow-hidden">
+                <!-- Sidebar Header -->
+                <div class="p-4 border-b border-pink-100 bg-gradient-to-r from-pink-50 to-white flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="book-open" class="w-4 h-4 text-pink-600"></i>
+                        <h2 id="sidebar-title" class="font-display font-bold text-sm sm:text-base text-charcoal">Part 1: 9 Chủ đề</h2>
+                    </div>
+                    <button id="close-sidebar-btn" class="lg:hidden p-1.5 rounded-lg text-gray-400 hover:text-pink-600 hover:bg-pink-50">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Filter Tabs -->
+                <div class="px-3 pt-2.5 pb-2 flex gap-1.5 border-b border-pink-50 text-xs font-semibold">
+                    <button onclick="filterTopics('all')" id="filter-all" class="filter-btn flex-1 py-1.5 rounded-xl bg-pink-600 text-white shadow-2xs transition">Tất cả</button>
+                    <button onclick="filterTopics('unlearned')" id="filter-unlearned" class="filter-btn flex-1 py-1.5 rounded-xl bg-pink-50 text-pink-600 hover:bg-pink-100 transition">Chưa thuộc</button>
+                    <button onclick="filterTopics('learned')" id="filter-learned" class="filter-btn flex-1 py-1.5 rounded-xl bg-pink-50 text-pink-600 hover:bg-pink-100 transition">Đã thuộc</button>
+                </div>
+
+                <!-- Items List -->
+                <div id="topic-list" class="flex-1 overflow-y-auto p-3 space-y-2">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </aside>
+
+        <!-- Right Main Content Area -->
+        <main class="flex-1 min-w-0 flex flex-col gap-4">
+            
+            <!-- Quick Horizontal Pill Selector -->
+            <div class="bg-white p-2.5 rounded-2xl border border-pink-100 shadow-2xs flex items-center gap-2 overflow-x-auto no-scrollbar">
+                <span class="text-[11px] font-bold text-pink-600 uppercase tracking-wider px-2 shrink-0">Chọn nhanh:</span>
+                <div id="quick-pills" class="flex items-center gap-1.5">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Main Study Card -->
+            <div class="bg-white rounded-3xl shadow-xs border border-pink-100 overflow-hidden transition-all">
+                
+                <!-- Card Top Control Bar -->
+                <div class="bg-gradient-to-r from-pink-100/75 via-pink-50 to-white px-5 py-4 border-b border-pink-100 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="current-badge" class="px-3 py-1 rounded-full bg-pink-600 text-white font-display font-bold text-xs shadow-2xs">
+                            Part 1 • Topic 1
+                        </span>
+                        <span id="category-badge" class="text-xs font-semibold text-pink-700 bg-white px-3 py-1 rounded-full border border-pink-200">
+                            9 câu hỏi
+                        </span>
+                    </div>
+
+                    <!-- Study Tools Toolbar -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- Read Whole Topic/Lesson Button -->
+                        <button id="btn-speak-all" onclick="speakFullCurrent()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-pink-50 text-pink-600 border border-pink-200 text-xs font-bold transition shadow-2xs" title="Nghe đọc toàn bộ phần đang mở">
+                            <i data-lucide="volume-2" class="w-4 h-4"></i>
+                            <span>Nghe cả bài</span>
+                        </button>
+
+                        <!-- Toggle Blur / Memorize Mode -->
+                        <button id="btn-toggle-blur" onclick="toggleBlurMode()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-pink-50 text-charcoal border border-pink-200 text-xs font-bold transition shadow-2xs" title="Làm mờ từ khóa trong câu trả lời để tự kiểm tra">
+                            <i data-lucide="eye-off" class="w-4 h-4 text-pink-600"></i>
+                            <span id="blur-btn-text">Che chữ: Tắt</span>
+                        </button>
+
+                        <!-- Translate All / Hide All Button -->
+                        <button id="btn-toggle-all-trans" onclick="toggleAllTranslations()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold transition shadow-2xs">
+                            <i data-lucide="languages" class="w-4 h-4"></i>
+                            <span id="trans-all-text">Dịch tất cả</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Blur Mode Hint Banner -->
+                <div id="blur-hint" class="hidden bg-pink-50 border-b border-pink-100 px-5 py-2.5 text-xs text-pink-800 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-pink-600 shrink-0"></i>
+                        <span><strong>Chế độ kiểm tra trí nhớ:</strong> Chạm hoặc di chuột vào các ô màu hồng bị che trong câu trả lời để xem gợi ý!</span>
+                    </div>
+                    <button onclick="revealAllBlurred()" class="underline font-bold text-pink-700 hover:text-pink-900 shrink-0">Hiện tạm tất cả</button>
+                </div>
+
+                <!-- Card Body: Dynamic Content -->
+                <div id="lesson-content" class="p-4 sm:p-7 space-y-4">
+                    <!-- Injected via JS -->
+                </div>
+
+                <!-- Card Footer: Navigation & Mark as Learned -->
+                <div class="bg-pink-50/60 px-5 py-4 border-t border-pink-100 flex flex-wrap items-center justify-between gap-3">
+                    <button id="btn-prev" onclick="navigateItem(-1)" class="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white hover:bg-pink-50 text-charcoal border border-pink-200 font-bold text-xs sm:text-sm transition disabled:opacity-40 disabled:pointer-events-none shadow-2xs">
+                        <i data-lucide="chevron-left" class="w-4 h-4 text-pink-600"></i>
+                        <span>Mục trước</span>
+                    </button>
+
+                    <!-- Mark as Learned Toggle Button -->
+                    <button id="btn-mark-learned" onclick="toggleLearnedCurrent()" class="flex items-center gap-2 px-5 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition shadow-2xs">
+                        <!-- Updated dynamically -->
+                    </button>
+
+                    <button id="btn-next" onclick="navigateItem(1)" class="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white hover:bg-pink-50 text-charcoal border border-pink-200 font-bold text-xs sm:text-sm transition disabled:opacity-40 disabled:pointer-events-none shadow-2xs">
+                        <span>Mục tiếp theo</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-pink-600"></i>
+                    </button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-charcoal text-white px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2.5 text-xs sm:text-sm font-medium">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-pink-400"></i>
+        <span id="toast-message">Đã lưu tiến độ!</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // DATA: PART 1 (9 TOPICS - 72 QUESTIONS)
+        // ==========================================
+        const part1Data = [
+            {
+                id: "p1-1",
+                num: 1,
+                titleEn: "HOME",
+                titleVi: "Nhà ở & Quê hương",
+                note: "",
+                questions: [
+                    {
+                        qEn: "1. Where do you live?",
+                        qVi: "1. Bạn sống ở đâu?",
+                        aEn: "I come from Phu Tho province. It is a peaceful place in northern Vietnam. I really love my hometown.",
+                        aVi: "Tôi đến từ tỉnh Phú Thọ. Đó là một nơi yên bình ở miền Bắc Việt Nam. Tôi thực sự rất yêu quê hương mình."
+                    },
+                    {
+                        qEn: "2. What part of your home do you like the most?",
+                        qVi: "2. Bạn thích khu vực nào nhất trong ngôi nhà của mình?",
+                        aEn: "I like my bedroom the most because it is quiet and comfortable. I can study, read books and relax there.",
+                        aVi: "Tôi thích phòng ngủ của mình nhất vì nó yên tĩnh và thoải mái. Tôi có thể học bài, đọc sách và thư giãn ở đó."
+                    },
+                    {
+                        qEn: "3. What would you like to change in your room?",
+                        qVi: "3. Bạn muốn thay đổi điều gì trong căn phòng của mình?",
+                        aEn: "I would like to have a bigger desk and a more comfortable chair. They can help me study better.",
+                        aVi: "Tôi muốn có một chiếc bàn học lớn hơn và một chiếc ghế êm ái hơn. Chúng có thể giúp tôi học tập tốt hơn."
+                    },
+                    {
+                        qEn: "4. Where are you living now?",
+                        qVi: "4. Hiện tại bạn đang sống ở đâu?",
+                        aEn: "I come from Phu Tho, but I am currently a university student. I spend time studying and living away from my hometown.",
+                        aVi: "Tôi quê ở Phú Thọ, nhưng hiện tại tôi đang là sinh viên đại học. Tôi dành thời gian học tập và sinh sống xa quê nhà."
+                    },
+                    {
+                        qEn: "5. What's your favorite room in your home?",
+                        qVi: "5. Căn phòng yêu thích của bạn trong nhà là phòng nào?",
+                        aEn: "My favorite room is my bedroom. It is my own space, so I can do many things I like.",
+                        aVi: "Căn phòng yêu thích của tôi là phòng ngủ. Đó là không gian riêng của tôi nên tôi có thể làm nhiều điều mình thích."
+                    },
+                    {
+                        qEn: "6. Do you prefer living in a house or an apartment? Why?",
+                        qVi: "6. Bạn thích sống ở nhà riêng hay căn hộ chung cư hơn? Tại sao?",
+                        aEn: "I prefer living in a house because it has more space. I also like having a small garden.",
+                        aVi: "Tôi thích sống ở nhà riêng hơn vì nó có nhiều không gian hơn. Tôi cũng thích có một khu vườn nhỏ."
+                    },
+                    {
+                        qEn: "7. Do you live in a house or an apartment?",
+                        qVi: "7. Bạn đang sống ở nhà riêng hay căn hộ chung cư?",
+                        aEn: "I live in a house with my family when I am at home. It is comfortable and has enough space for everyone.",
+                        aVi: "Khi ở quê, tôi sống trong một ngôi nhà riêng cùng với gia đình. Ngôi nhà rất thoải mái và có đủ không gian cho mọi người."
+                    },
+                    {
+                        qEn: "8. What have you done to decorate your room?",
+                        qVi: "8. Bạn đã làm gì để trang trí căn phòng của mình?",
+                        aEn: "I have put some photos and small decorations in my room. I also keep my desk clean and tidy.",
+                        aVi: "Tôi đã treo một vài bức ảnh và đặt một số đồ trang trí nhỏ trong phòng. Tôi cũng luôn giữ bàn học sạch sẽ và gọn gàng."
+                    },
+                    {
+                        qEn: "9. What kind of house do you want to live in the future?",
+                        qVi: "9. Trong tương lai bạn muốn sống trong một ngôi nhà như thế nào?",
+                        aEn: "I want to live in a modern house with a beautiful garden. It should be comfortable and near my workplace.",
+                        aVi: "Tôi muốn sống trong một ngôi nhà hiện đại có một khu vườn xinh đẹp. Ngôi nhà nên tiện nghi và nằm gần nơi làm việc của tôi."
+                    }
+                ]
+            },
+            {
+                id: "p1-2",
+                num: 2,
+                titleEn: "WEATHER",
+                titleVi: "Thời tiết",
+                note: "",
+                questions: [
+                    {
+                        qEn: "1. What type of weather do you like?",
+                        qVi: "1. Bạn thích kiểu thời tiết nào?",
+                        aEn: "I like cool and sunny weather. It makes me feel comfortable and happy.",
+                        aVi: "Tôi thích thời tiết mát mẻ và có nắng nhẹ. Nó khiến tôi cảm thấy dễ chịu và vui vẻ."
+                    },
+                    {
+                        qEn: "2. What activities do you enjoy doing when it is warm?",
+                        qVi: "2. Bạn thích làm những hoạt động gì khi trời ấm áp?",
+                        aEn: "I enjoy going for a walk and meeting my friends. Sometimes, I ride a bike or go shopping.",
+                        aVi: "Tôi thích đi dạo và gặp gỡ bạn bè. Đôi khi tôi đi đạp xe hoặc đi mua sắm."
+                    },
+                    {
+                        qEn: "3. How do you check the weather forecast?",
+                        qVi: "3. Bạn thường xem dự báo thời tiết bằng cách nào?",
+                        aEn: "I usually check the weather on my phone. It is quick and easy.",
+                        aVi: "Tôi thường kiểm tra thời tiết trên điện thoại của mình. Cách đó rất nhanh chóng và dễ dàng."
+                    },
+                    {
+                        qEn: "4. What's the weather like where you live?",
+                        qVi: "4. Thời tiết ở nơi bạn sống như thế nào?",
+                        aEn: "The weather in Phu Tho changes during the year. Summers are usually hot, while winters are quite cold.",
+                        aVi: "Thời tiết ở Phú Thọ thay đổi theo từng mùa trong năm. Mùa hè thường nóng, trong khi mùa đông thì khá lạnh."
+                    },
+                    {
+                        qEn: "5. How do you feel when it is raining outside?",
+                        qVi: "5. Bạn cảm thấy thế nào khi ngoài trời đang mưa?",
+                        aEn: "I feel relaxed when it rains. I often stay at home, listen to music and read books.",
+                        aVi: "Tôi cảm thấy thư giãn khi trời mưa. Tôi thường ở nhà, nghe nhạc và đọc sách."
+                    },
+                    {
+                        qEn: "6. Do you prefer cold or hot weather? Why?",
+                        qVi: "6. Bạn thích thời tiết lạnh hay nóng hơn? Tại sao?",
+                        aEn: "I prefer cold weather because I feel more comfortable. I can sleep better and wear my favorite clothes.",
+                        aVi: "Tôi thích thời tiết lạnh hơn vì tôi cảm thấy dễ chịu hơn. Tôi có thể ngủ ngon hơn và mặc những bộ quần áo yêu thích của mình."
+                    },
+                    {
+                        qEn: "7. What's the weather in your country like?",
+                        qVi: "7. Thời tiết ở đất nước bạn như thế nào?",
+                        aEn: "Vietnam has different types of weather. It is usually hot in summer and cold in winter in the north.",
+                        aVi: "Việt Nam có nhiều kiểu thời tiết khác nhau. Ở miền Bắc, trời thường nóng vào mùa hè và lạnh vào mùa đông."
+                    },
+                    {
+                        qEn: "8. What's your favorite season of the year?",
+                        qVi: "8. Mùa yêu thích nhất trong năm của bạn là mùa nào?",
+                        aEn: "My favorite season is autumn because the weather is cool and pleasant. I also enjoy the beautiful scenery.",
+                        aVi: "Mùa yêu thích của tôi là mùa thu vì thời tiết mát mẻ và dễ chịu. Tôi cũng rất thích ngắm khung cảnh thiên nhiên tuyệt đẹp vào mùa này."
+                    },
+                    {
+                        qEn: "9. Does the weather ever affect what you do? Why/Why not?",
+                        qVi: "9. Thời tiết có bao giờ ảnh hưởng đến việc bạn làm không? Tại sao có / Tại sao không?",
+                        aEn: "Yes, it does. When it rains heavily, I usually stay at home because it is difficult to go outside.",
+                        aVi: "Có chứ. Khi trời mưa to, tôi thường ở nhà vì rất khó khăn để đi ra ngoài."
+                    }
+                ]
+            },
+            {
+                id: "p1-3",
+                num: 3,
+                titleEn: "WORK",
+                titleVi: "Công việc & Học tập",
+                note: "Ghi chú: Vì Thủy là sinh viên nên có thể trả lời theo hướng công việc học tập.",
+                questions: [
+                    {
+                        qEn: "1. What do you do on a typical day at work?",
+                        qVi: "1. Bạn thường làm gì vào một ngày làm việc/học tập điển hình?",
+                        aEn: "I am a student, so I spend most of my day studying. I attend classes, do homework and review my lessons.",
+                        aVi: "Tôi là sinh viên nên tôi dành phần lớn thời gian trong ngày để học. Tôi đi học trên lớp, làm bài tập về nhà và ôn lại bài cũ."
+                    },
+                    {
+                        qEn: "2. What do you like about your job?",
+                        qVi: "2. Bạn thích điều gì ở công việc/việc học của mình?",
+                        aEn: "I like learning new things and meeting my classmates. I can also improve my knowledge and skills.",
+                        aVi: "Tôi thích việc được học hỏi những điều mới mẻ và gặp gỡ các bạn cùng lớp. Tôi cũng có thể nâng cao kiến thức và kỹ năng của mình."
+                    },
+                    {
+                        qEn: "3. What do you dislike about your job?",
+                        qVi: "3. Bạn không thích điều gì ở công việc/việc học của mình?",
+                        aEn: "I do not like having too much homework and many deadlines. Sometimes, I feel tired and stressed.",
+                        aVi: "Tôi không thích việc có quá nhiều bài tập về nhà và nhiều hạn chót (deadline). Đôi khi tôi cảm thấy mệt mỏi và căng thẳng."
+                    }
+                ]
+            },
+            {
+                id: "p1-4",
+                num: 4,
+                titleEn: "LEISURE ACTIVITIES",
+                titleVi: "Hoạt động giải trí",
+                note: "",
+                questions: [
+                    {
+                        qEn: "1. What do you do in your spare time?",
+                        qVi: "1. Bạn làm gì vào thời gian rảnh rỗi?",
+                        aEn: "In my spare time, I usually listen to music and watch movies. Sometimes, I go out with my friends.",
+                        aVi: "Vào thời gian rảnh rỗi, tôi thường nghe nhạc và xem phim. Đôi khi tôi đi chơi cùng bạn bè."
+                    },
+                    {
+                        qEn: "2. What do you like to do on the weekends?",
+                        qVi: "2. Bạn thích làm gì vào những ngày cuối tuần?",
+                        aEn: "At weekends, I like going shopping or having coffee with my friends. I also spend time with my family.",
+                        aVi: "Vào cuối tuần, tôi thích đi mua sắm hoặc đi uống cà phê với bạn bè. Tôi cũng dành thời gian cho gia đình mình."
+                    },
+                    {
+                        qEn: "3. Which hobby do you like to try in the future?",
+                        qVi: "3. Sở thích nào bạn muốn thử trong tương lai?",
+                        aEn: "I would like to learn how to cook. I think it is an interesting and useful skill.",
+                        aVi: "Tôi muốn học nấu ăn. Tôi nghĩ đó là một kỹ năng rất thú vị và hữu ích."
+                    },
+                    {
+                        qEn: "4. What do you do in your free time?",
+                        qVi: "4. Bạn thường làm gì khi rảnh rỗi?",
+                        aEn: "I often listen to music, watch videos and read books. These activities help me relax after studying.",
+                        aVi: "Tôi thường nghe nhạc, xem video và đọc sách. Những hoạt động này giúp tôi thư giãn sau giờ học."
+                    },
+                    {
+                        qEn: "5. When you go out for an evening, what do you like to do?",
+                        qVi: "5. Khi ra ngoài vào buổi tối, bạn thích làm gì?",
+                        aEn: "I like going to a café or having dinner with my friends. We can talk and enjoy our time together.",
+                        aVi: "Tôi thích đi quán cà phê hoặc đi ăn tối cùng bạn bè. Chúng tôi có thể trò chuyện và tận hưởng khoảng thời gian vui vẻ bên nhau."
+                    },
+                    {
+                        qEn: "6. Do you like to spend your free time at home or outside?",
+                        qVi: "6. Bạn thích dành thời gian rảnh ở nhà hay ở bên ngoài hơn?",
+                        aEn: "I prefer spending my free time outside because I can meet my friends and enjoy fresh air. However, I sometimes stay home to relax.",
+                        aVi: "Tôi thích dành thời gian rảnh ở bên ngoài hơn vì tôi có thể gặp gỡ bạn bè và hít thở không khí trong lành. Tuy nhiên, đôi khi tôi cũng ở nhà để nghỉ ngơi."
+                    },
+                    {
+                        qEn: "7. How do you usually spend your leisure time?",
+                        qVi: "7. Bạn thường sử dụng thời gian giải trí của mình như thế nào?",
+                        aEn: "I usually watch movies, listen to music and use social media. Sometimes, I go shopping with my friends.",
+                        aVi: "Tôi thường xem phim, nghe nhạc và lướt mạng xã hội. Đôi khi tôi đi mua sắm cùng bạn bè."
+                    },
+                    {
+                        qEn: "8. Do you prefer spending your free time outdoors or indoors?",
+                        qVi: "8. Bạn thích dành thời gian rảnh ngoài trời hay trong nhà hơn?",
+                        aEn: "I prefer outdoor activities because they are fun and help me feel relaxed. I also enjoy meeting new people.",
+                        aVi: "Tôi thích các hoạt động ngoài trời hơn vì chúng rất vui và giúp tôi cảm thấy thư giãn. Tôi cũng thích được gặp gỡ những người bạn mới."
+                    },
+                    {
+                        qEn: "9. Do you think it's important to have leisure time? Why?",
+                        qVi: "9. Bạn có nghĩ việc có thời gian giải trí là quan trọng không? Tại sao?",
+                        aEn: "Yes, I do. Leisure time helps people relax, reduce stress and have more energy for work and study.",
+                        aVi: "Có, tôi nghĩ vậy. Thời gian giải trí giúp mọi người thư giãn, giảm căng thẳng và có thêm năng lượng cho công việc cũng như học tập."
+                    }
+                ]
+            },
+            {
+                id: "p1-5",
+                num: 5,
+                titleEn: "HOBBIES",
+                titleVi: "Sở thích cá nhân",
+                note: "",
+                questions: [
+                    {
+                        qEn: "1. What do you enjoy doing in your free time?",
+                        qVi: "1. Bạn thích làm gì trong thời gian rảnh?",
+                        aEn: "I enjoy listening to music and watching movies. They help me relax after a long day.",
+                        aVi: "Tôi thích nghe nhạc và xem phim. Chúng giúp tôi thư giãn sau một ngày dài."
+                    },
+                    {
+                        qEn: "2. How do your hobbies help you relax?",
+                        qVi: "2. Những sở thích giúp bạn thư giãn như thế nào?",
+                        aEn: "My hobbies help me forget about stress and feel happier. They also give me more energy.",
+                        aVi: "Sở thích giúp tôi quên đi căng thẳng và cảm thấy vui vẻ hơn. Chúng cũng tiếp thêm cho tôi nhiều năng lượng."
+                    },
+                    {
+                        qEn: "3. Have your hobbies changed over the years?",
+                        qVi: "3. Sở thích của bạn có thay đổi qua nhiều năm không?",
+                        aEn: "Yes, they have. When I was younger, I liked playing games, but now I enjoy reading books and listening to music.",
+                        aVi: "Có, chúng đã thay đổi. Khi còn nhỏ tôi thích chơi trò chơi, nhưng bây giờ tôi lại thích đọc sách và nghe nhạc."
+                    },
+                    {
+                        qEn: "4. Do you want to take up a new hobby?",
+                        qVi: "4. Bạn có muốn bắt đầu một sở thích mới nào không?",
+                        aEn: "Yes, I do. I want to learn how to cook because it is useful for my daily life.",
+                        aVi: "Có, tôi muốn. Tôi muốn học cách nấu ăn vì nó rất hữu ích cho cuộc sống hằng ngày của tôi."
+                    },
+                    {
+                        qEn: "5. How did you discover your favorite hobby?",
+                        qVi: "5. Bạn đã khám phá ra sở thích yêu thích của mình như thế nào?",
+                        aEn: "I discovered it through my friends. They introduced it to me, and I found it very interesting.",
+                        aVi: "Tôi biết đến sở thích đó thông qua bạn bè của mình. Họ đã giới thiệu nó cho tôi và tôi thấy nó rất thú vị."
+                    },
+                    {
+                        qEn: "6. Do you think having hobbies is important for people?",
+                        qVi: "6. Bạn có nghĩ việc có sở thích là quan trọng đối với mọi người không?",
+                        aEn: "Yes, definitely. Hobbies help people relax, develop new skills and enjoy their lives.",
+                        aVi: "Chắc chắn là có rồi. Sở thích giúp mọi người thư giãn, phát triển những kỹ năng mới và tận hưởng cuộc sống của mình."
+                    }
+                ]
+            },
+            {
+                id: "p1-6",
+                num: 6,
+                titleEn: "TRAVEL AND TRANSPORT",
+                titleVi: "Du lịch & Phương tiện giao thông",
+                note: "",
+                questions: [
+                    {
+                        qEn: "1. How often do you travel by bus?",
+                        qVi: "1. Bạn có thường xuyên đi lại bằng xe buýt không?",
+                        aEn: "I sometimes travel by bus when I go to the city. It is cheap and quite convenient.",
+                        aVi: "Thỉnh thoảng tôi đi xe buýt khi vào thành phố. Xe buýt vừa rẻ lại khá tiện lợi."
+                    },
+                    {
+                        qEn: "2. What mode of transportation do you prefer when travelling long distances?",
+                        qVi: "2. Bạn thích phương tiện giao thông nào hơn khi đi đường dài?",
+                        aEn: "I prefer travelling by coach because it is comfortable and not too expensive. I can also enjoy the views outside.",
+                        aVi: "Tôi thích đi xe khách đường dài hơn vì nó thoải mái và không quá đắt. Tôi cũng có thể ngắm nhìn phong cảnh bên ngoài."
+                    },
+                    {
+                        qEn: "3. Do you think it's better to travel alone or with others? Why?",
+                        qVi: "3. Bạn nghĩ đi du lịch một mình hay đi cùng người khác tốt hơn? Tại sao?",
+                        aEn: "I think travelling with others is better. We can share experiences, take photos and have more fun together.",
+                        aVi: "Tôi nghĩ đi du lịch cùng người khác tốt hơn. Chúng ta có thể chia sẻ trải nghiệm, chụp ảnh và có nhiều niềm vui cùng nhau hơn."
+                    },
+                    {
+                        qEn: "4. How do you usually get around your town or city?",
+                        qVi: "4. Bạn thường đi lại quanh thị trấn hoặc thành phố của mình bằng cách nào?",
+                        aEn: "I usually travel by motorbike because it is convenient and saves time. Sometimes, I walk if the place is near.",
+                        aVi: "Tôi thường đi lại bằng xe máy vì nó tiện lợi và tiết kiệm thời gian. Đôi khi tôi đi bộ nếu địa điểm đó ở gần."
+                    },
+                    {
+                        qEn: "5. What are some disadvantages of using public transportation?",
+                        qVi: "5. Một số nhược điểm của việc sử dụng phương tiện giao thông công cộng là gì?",
+                        aEn: "Public transportation can be crowded, especially during rush hours. Sometimes, buses are also late.",
+                        aVi: "Phương tiện giao thông công cộng có thể rất đông đúc, đặc biệt là vào giờ cao điểm. Đôi khi xe buýt cũng bị trễ giờ nữa."
+                    },
+                    {
+                        qEn: "6. Where would you recommend a foreigner to visit in your country?",
+                        qVi: "6. Bạn sẽ gợi ý người nước ngoài đến thăm địa điểm nào ở đất nước bạn?",
+                        aEn: "I would recommend Ha Long Bay because it has beautiful beaches and amazing views. It is a famous place in Vietnam.",
+                        aVi: "Tôi sẽ gợi ý Vịnh Hạ Long vì nơi đây có những bãi biển đẹp và khung cảnh tuyệt vời. Đó là một địa danh nổi tiếng ở Việt Nam."
+                    },
+                    {
+                        qEn: "7. Do you go to school by bike?",
+                        qVi: "7. Bạn có đi học bằng xe đạp không?",
+                        aEn: "No, I usually go to school by motorbike or another convenient way. It helps me save time.",
+                        aVi: "Không, tôi thường đi học bằng xe máy hoặc một phương tiện tiện lợi khác. Nó giúp tôi tiết kiệm thời gian."
+                    },
+                    {
+                        qEn: "8. What type of public transport can be found in your city?",
+                        qVi: "8. Có những loại hình giao thông công cộng nào ở thành phố của bạn?",
+                        aEn: "There are buses and taxis in my city. People can also use ride-hailing services.",
+                        aVi: "Ở thành phố của tôi có xe buýt và taxi. Mọi người cũng có thể sử dụng các dịch vụ đặt xe công nghệ."
+                    },
+                    {
+                        qEn: "9. When you visit new places, what do you like to do?",
+                        qVi: "9. Khi đến thăm những vùng đất mới, bạn thích làm gì?",
+                        aEn: "I like trying local food, visiting famous places and taking photos. I also enjoy learning about local culture.",
+                        aVi: "Tôi thích thưởng thức ẩm thực địa phương, tham quan những địa điểm nổi tiếng và chụp ảnh. Tôi cũng rất thích tìm hiểu về văn hóa bản địa."
+                    }
+                ]
+            },
+            {
+                id: "p1-7",
+                num: 7,
+                titleEn: "SPORTS",
+                titleVi: "Thể thao",
+                note: "",
+                questions: [
+                    {
+                        qEn: "1. What sports are popular in your country?",
+                        qVi: "1. Những môn thể thao nào phổ biến ở đất nước bạn?",
+                        aEn: "Football, badminton and volleyball are very popular in Vietnam. Many people enjoy playing them.",
+                        aVi: "Bóng đá, cầu lông và bóng chuyền rất phổ biến ở Việt Nam. Nhiều người rất thích chơi những môn này."
+                    },
+                    {
+                        qEn: "2. Do you think it is important to play a sport?",
+                        qVi: "2. Bạn có nghĩ việc chơi một môn thể thao là quan trọng không?",
+                        aEn: "Yes, I do. Playing sports helps people stay healthy and reduce stress.",
+                        aVi: "Có, tôi nghĩ vậy. Chơi thể thao giúp mọi người giữ gìn sức khỏe và giảm căng thẳng."
+                    },
+                    {
+                        qEn: "3. Should schools encourage young students to take more physical exercise?",
+                        qVi: "3. Nhà trường có nên khuyến khích học sinh trẻ tập thể dục nhiều hơn không?",
+                        aEn: "Yes, definitely. Exercise helps students become healthier and study better.",
+                        aVi: "Chắc chắn là nên rồi. Tập thể dục giúp học sinh khỏe mạnh hơn và học tập tốt hơn."
+                    },
+                    {
+                        qEn: "4. Do you like playing sports?",
+                        qVi: "4. Bạn có thích chơi thể thao không?",
+                        aEn: "Yes, I do. I sometimes play badminton with my friends because it is fun and easy to play.",
+                        aVi: "Có, tôi thích. Thỉnh thoảng tôi chơi cầu lông với bạn bè vì môn này vừa vui lại dễ chơi."
+                    },
+                    {
+                        qEn: "5. Do you prefer team sports or individual sports?",
+                        qVi: "5. Bạn thích thể thao đồng đội hay thể thao cá nhân hơn?",
+                        aEn: "I prefer team sports because I can play with other people. It also helps me improve my teamwork skills.",
+                        aVi: "Tôi thích thể thao đồng đội hơn vì tôi có thể chơi cùng nhiều người khác. Nó cũng giúp tôi cải thiện kỹ năng làm việc nhóm."
+                    },
+                    {
+                        qEn: "6. What sport would you like to try in the future?",
+                        qVi: "6. Môn thể thao nào bạn muốn thử trong tương lai?",
+                        aEn: "I would like to try swimming because it is good for my health. It also looks interesting.",
+                        aVi: "Tôi muốn thử bơi lội vì nó tốt cho sức khỏe của tôi. Môn này trông cũng rất thú vị nữa."
+                    },
+                    {
+                        qEn: "7. Do you like to watch live sports games?",
+                        qVi: "7. Bạn có thích xem các trận đấu thể thao trực tiếp không?",
+                        aEn: "Yes, I do. Watching live sports games is exciting, especially when my favorite team wins.",
+                        aVi: "Có, tôi rất thích. Xem các trận đấu thể thao trực tiếp rất hào hứng, đặc biệt là khi đội bóng yêu thích của tôi giành chiến thắng."
+                    },
+                    {
+                        qEn: "8. What benefits do people get from playing sports?",
+                        qVi: "8. Mọi người nhận được những lợi ích gì từ việc chơi thể thao?",
+                        aEn: "Sports help people stay healthy, feel happier and make new friends. They also teach teamwork.",
+                        aVi: "Thể thao giúp mọi người giữ gìn sức khỏe, cảm thấy vui vẻ hơn và kết thêm bạn mới. Nó cũng dạy cho chúng ta tinh thần đồng đội."
+                    },
+                    {
+                        qEn: "9. How do people in your country keep fit?",
+                        qVi: "9. Người dân ở đất nước bạn giữ dáng và rèn luyện sức khỏe bằng cách nào?",
+                        aEn: "People often go jogging, cycle, play badminton or go to the gym. Some people also do yoga.",
+                        aVi: "Mọi người thường đi chạy bộ, đạp xe, chơi cầu lông hoặc đi tập gym. Một số người cũng tập yoga."
+                    }
+                ]
+            },
+            {
+                id: "p1-8",
+                num: 8,
+                titleEn: "STUDYING",
+                titleVi: "Học tập",
+                note: "",
+                questions: [
+                    {
+                        qEn: "1. What's your favorite subject at university?",
+                        qVi: "1. Môn học yêu thích của bạn ở trường đại học là gì?",
+                        aEn: "My favorite subject is English because it is useful for my future. I also want to improve my communication skills.",
+                        aVi: "Môn học yêu thích của tôi là tiếng Anh vì nó rất hữu ích cho tương lai của tôi. Tôi cũng muốn cải thiện kỹ năng giao tiếp của mình."
+                    },
+                    {
+                        qEn: "2. What is the most difficult part of your study?",
+                        qVi: "2. Phần khó khăn nhất trong việc học của bạn là gì?",
+                        aEn: "The most difficult part is managing my time. I have many subjects and assignments to complete.",
+                        aVi: "Phần khó khăn nhất là quản lý thời gian. Tôi có rất nhiều môn học và bài tập cần phải hoàn thành."
+                    },
+                    {
+                        qEn: "3. Do you prefer to study in the morning or in the afternoon?",
+                        qVi: "3. Bạn thích học vào buổi sáng hay buổi chiều hơn?",
+                        aEn: "I prefer studying in the morning because I feel fresh and active. I can focus better on my lessons.",
+                        aVi: "Tôi thích học vào buổi sáng hơn vì tôi cảm thấy tỉnh táo và năng động. Tôi có thể tập trung vào bài học tốt hơn."
+                    },
+                    {
+                        qEn: "4. Do you like your major?",
+                        qVi: "4. Bạn có thích chuyên ngành của mình không?",
+                        aEn: "Yes, I do. I think my major is interesting and useful for my future career.",
+                        aVi: "Có, tôi thích. Tôi nghĩ chuyên ngành của mình rất thú vị và hữu ích cho sự nghiệp tương lai của tôi."
+                    },
+                    {
+                        qEn: "5. What was your favourite subject at primary school?",
+                        qVi: "5. Môn học yêu thích của bạn hồi tiểu học là gì?",
+                        aEn: "My favorite subject was Vietnamese because I enjoyed reading stories and writing. It was very interesting.",
+                        aVi: "Môn học yêu thích của tôi là Tiếng Việt vì tôi thích đọc truyện và viết văn. Môn học đó rất thú vị."
+                    },
+                    {
+                        qEn: "6. What technological device do you often use when studying?",
+                        qVi: "6. Bạn thường sử dụng thiết bị công nghệ nào khi học tập?",
+                        aEn: "I often use my laptop because it helps me search for information, study online and do assignments.",
+                        aVi: "Tôi thường sử dụng máy tính xách tay của mình vì nó giúp tôi tìm kiếm thông tin, học trực tuyến và làm bài tập."
+                    }
+                ]
+            },
+            {
+                id: "p1-9",
+                num: 9,
+                titleEn: "RELATIONSHIPS",
+                titleVi: "Các mối quan hệ",
+                note: "",
+                questions: [
+                    {
+                        qEn: "1. What activities do you enjoy doing with your family members?",
+                        qVi: "1. Bạn thích làm những hoạt động gì cùng với các thành viên trong gia đình?",
+                        aEn: "I enjoy having meals, watching movies and travelling with my family. We always have a good time together.",
+                        aVi: "Tôi thích ăn cơm, xem phim và đi du lịch cùng gia đình. Chúng tôi luôn có những khoảng thời gian vui vẻ bên nhau."
+                    },
+                    {
+                        qEn: "2. Which family member is the closest to you?",
+                        qVi: "2. Thành viên nào trong gia đình gần gũi với bạn nhất?",
+                        aEn: "I am closest to my mother because she always listens to me and gives me useful advice.",
+                        aVi: "Tôi gần gũi với mẹ nhất vì mẹ luôn lắng nghe tôi và cho tôi những lời khuyên hữu ích."
+                    },
+                    {
+                        qEn: "3. How do you handle conflicts within your family?",
+                        qVi: "3. Bạn giải quyết các mâu thuẫn trong gia đình như thế nào?",
+                        aEn: "I usually stay calm and listen to other people. Then, we talk together and try to find a solution.",
+                        aVi: "Tôi thường giữ bình tĩnh và lắng nghe mọi người. Sau đó, chúng tôi cùng nhau trò chuyện và cố gắng tìm ra giải pháp."
+                    },
+                    {
+                        qEn: "4. Do you have sisters and brothers?",
+                        qVi: "4. Bạn có anh chị em ruột không?",
+                        aEn: "Yes, I do. I have siblings, and we sometimes help each other with daily problems.",
+                        aVi: "Có, tôi có. Tôi có anh chị em và thỉnh thoảng chúng tôi giúp đỡ lẫn nhau giải quyết những vấn đề hằng ngày."
+                    },
+                    {
+                        qEn: "5. When did you last have a family party?",
+                        qVi: "5. Lần gần nhất gia đình bạn tổ chức tiệc là khi nào?",
+                        aEn: "We had a family party on a special occasion. Everyone enjoyed delicious food and talked together.",
+                        aVi: "Chúng tôi đã tổ chức một bữa tiệc gia đình vào một dịp đặc biệt. Mọi người cùng nhau thưởng thức những món ăn ngon và trò chuyện vui vẻ."
+                    },
+                    {
+                        qEn: "6. In what way is your family important to you?",
+                        qVi: "6. Gia đình quan trọng với bạn như thế nào?",
+                        aEn: "My family is very important to me because they always love and support me. They give me strength when I have problems.",
+                        aVi: "Gia đình rất quan trọng đối với tôi vì mọi người luôn yêu thương và ủng hộ tôi. Họ tiếp thêm sức mạnh cho tôi mỗi khi tôi gặp khó khăn."
+                    },
+                    {
+                        qEn: "7. Who is your closest friend?",
+                        qVi: "7. Người bạn thân nhất của bạn là ai?",
+                        aEn: "My closest friend is a girl I have known for several years. She is friendly, kind and helpful.",
+                        aVi: "Bạn thân nhất của tôi là một cô gái mà tôi đã quen biết vài năm nay. Cậu ấy rất thân thiện, tốt bụng và hay giúp đỡ người khác."
+                    },
+                    {
+                        qEn: "8. How did you meet your closest friend?",
+                        qVi: "8. Bạn đã gặp người bạn thân nhất của mình như thế nào?",
+                        aEn: "We met at school when we were students. We became friends because we had many things in common.",
+                        aVi: "Chúng tôi gặp nhau ở trường khi còn là học sinh. Chúng tôi trở thành bạn thân vì có rất nhiều điểm chung."
+                    },
+                    {
+                        qEn: "9. What qualities do you value most in your friends?",
+                        qVi: "9. Bạn trân trọng những phẩm chất nào nhất ở bạn bè của mình?",
+                        aEn: "I value honesty, kindness and understanding. I think good friends should always support each other.",
+                        aVi: "Tôi trân trọng sự chân thành, lòng tốt và sự thấu hiểu. Tôi nghĩ những người bạn tốt nên luôn ủng hộ lẫn nhau."
+                    },
+                    {
+                        qEn: "10. Have you ever travelled with friends?",
+                        qVi: "10. Bạn đã bao giờ đi du lịch cùng bạn bè chưa?",
+                        aEn: "Yes, I have. We visited a beautiful place, took many photos and enjoyed delicious food together.",
+                        aVi: "Rồi, tôi đã từng đi. Chúng tôi đã đến thăm một nơi rất đẹp, chụp nhiều ảnh và cùng nhau thưởng thức những món ăn ngon."
+                    },
+                    {
+                        qEn: "11. How do you maintain friendships in today's busy world?",
+                        qVi: "11. Bạn duy trì tình bạn như thế nào trong thế giới bận rộn ngày nay?",
+                        aEn: "I usually send messages and call my friends. We also meet whenever we have free time.",
+                        aVi: "Tôi thường nhắn tin và gọi điện cho bạn bè. Chúng tôi cũng gặp mặt nhau bất cứ khi nào có thời gian rảnh."
+                    },
+                    {
+                        qEn: "12. How do you support your friends when they have trouble?",
+                        qVi: "12. Bạn hỗ trợ bạn bè như thế nào khi họ gặp rắc rối?",
+                        aEn: "I listen to their problems and give them advice. I also try to help them whenever we can.",
+                        aVi: "Tôi lắng nghe những vấn đề của họ và đưa ra lời khuyên. Tôi cũng cố gắng giúp đỡ họ bất cứ khi nào có thể."
+                    }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // DATA: PART 2 (18 SITUATIONS)
+        // ==========================================
+        const part2Data = [
+            {
+                id: "p2-1",
+                num: 1,
+                category: "Học tập & Sức khỏe",
+                shortTitle: "Sister's upcoming exam",
+                situationEn: "1. Your sister is going to have an exam next month.",
+                situationVi: "1. Em gái của bạn sắp có một kỳ thi vào tháng tới.",
+                bestChoiceEn: "Best choice: Creating a detailed study schedule",
+                bestChoiceVi: "Lựa chọn tốt nhất: Lập một thời gian biểu học tập chi tiết",
+                paragraphs: [
+                    { label: "Mở bài", en: "In my opinion, creating a detailed study schedule is the best choice for my sister.", vi: "Theo ý kiến của tôi, lập một thời gian biểu học tập chi tiết là lựa chọn tốt nhất cho em gái tôi." },
+                    { label: "Lý do 1", en: "First, it helps her manage her time better. She can know what subjects she needs to study every day.", vi: "Đầu tiên, việc này giúp em ấy quản lý thời gian tốt hơn. Em ấy có thể biết mỗi ngày mình cần học những môn gì." },
+                    { label: "Từ chối 1", en: "I do not choose taking many practice tests because it may make her feel tired and stressed.", vi: "Tôi không chọn việc làm nhiều đề thi thử vì điều đó có thể khiến em ấy cảm thấy mệt mỏi và căng thẳng." },
+                    { label: "Từ chối 2", en: "Also, I do not choose joining a study group because her friends may have different study plans.", vi: "Ngoài ra, tôi không chọn việc tham gia nhóm học tập vì bạn bè của em ấy có thể có những kế hoạch học tập khác nhau." },
+                    { label: "Kết bài", en: "For these reasons, I think creating a detailed study schedule is the best choice for her.", vi: "Vì những lý do này, tôi nghĩ lập một thời gian biểu học tập chi tiết là lựa chọn tốt nhất cho em ấy." }
+                ]
+            },
+            {
+                id: "p2-2",
+                num: 2,
+                category: "Học tập & Sức khỏe",
+                shortTitle: "Improve long-term memory",
+                situationEn: "2. Your friend wants to improve his long-term memory.",
+                situationVi: "2. Bạn của bạn muốn cải thiện trí nhớ dài hạn của cậu ấy.",
+                bestChoiceEn: "Best choice: Teaching others",
+                bestChoiceVi: "Lựa chọn tốt nhất: Dạy lại cho người khác",
+                paragraphs: [
+                    { label: "Mở bài", en: "In my opinion, teaching others is the best choice for my friend.", vi: "Theo ý kiến của tôi, dạy lại cho người khác là lựa chọn tốt nhất cho bạn của tôi." },
+                    { label: "Lý do 1", en: "First, when he teaches other people, he needs to remember and explain the information. This helps him improve his memory.", vi: "Đầu tiên, khi cậu ấy dạy cho người khác, cậu ấy cần phải ghi nhớ và giải thích thông tin. Điều này giúp cậu ấy cải thiện trí nhớ." },
+                    { label: "Lý do 2", en: "Also, teaching others can help him understand lessons better and become more confident.", vi: "Ngoài ra, việc dạy người khác có thể giúp cậu ấy hiểu bài sâu hơn và trở nên tự tin hơn." },
+                    { label: "Từ chối 1", en: "I do not choose playing memory games because they may not help him remember important information at school.", vi: "Tôi không chọn chơi các trò chơi trí nhớ vì chúng có thể không giúp cậu ấy nhớ được những thông tin quan trọng ở trường." },
+                    { label: "Từ chối 2", en: "Also, I do not choose practicing mindfulness exercises because it may take a long time to see good results.", vi: "Bên cạnh đó, tôi không chọn tập các bài tập chánh niệm vì có thể mất nhiều thời gian mới thấy được kết quả tốt." },
+                    { label: "Kết bài", en: "For these reasons, I think teaching others is the best choice for him.", vi: "Vì những lý do này, tôi nghĩ dạy lại cho người khác là lựa chọn tốt nhất cho cậu ấy." }
+                ]
+            },
+            {
+                id: "p2-3",
+                num: 3,
+                category: "Học tập & Sức khỏe",
+                shortTitle: "Sister stressed from study & work",
+                situationEn: "3. Your sister feels stressed because of studying and working part-time.",
+                situationVi: "3. Chị/em gái của bạn cảm thấy căng thẳng vì vừa đi học vừa đi làm thêm.",
+                bestChoiceEn: "Best choice: Taking more regular breaks",
+                bestChoiceVi: "Lựa chọn tốt nhất: Nghỉ giải lao thường xuyên hơn",
+                paragraphs: [
+                    { label: "Mở bài", en: "In my opinion, taking more regular breaks is the best choice for my sister.", vi: "Theo ý kiến của tôi, nghỉ giải lao thường xuyên hơn là lựa chọn tốt nhất cho chị/em gái tôi." },
+                    { label: "Lý do 1", en: "First, breaks help her relax after studying and working. She can feel better and have more energy.", vi: "Đầu tiên, những khoảng nghỉ giúp chị ấy thư giãn sau giờ học và giờ làm. Chị ấy có thể cảm thấy thoải mái hơn và có nhiều năng lượng hơn." },
+                    { label: "Lý do 2", en: "Also, she can improve her focus and work more effectively after a short rest.", vi: "Ngoài ra, chị ấy có thể cải thiện sự tập trung và làm việc hiệu quả hơn sau một quãng nghỉ ngắn." },
+                    { label: "Từ chối 1", en: "I do not choose developing a realistic schedule because she may still feel tired even with a good plan.", vi: "Tôi không chọn việc lập một lịch trình thực tế vì chị ấy vẫn có thể cảm thấy mệt mỏi ngay cả khi có một kế hoạch tốt." },
+                    { label: "Từ chối 2", en: "Also, I do not choose seeking support from family and friends because they cannot always help her with her daily work.", vi: "Bên cạnh đó, tôi không chọn tìm kiếm sự hỗ trợ từ gia đình và bạn bè vì họ không phải lúc nào cũng có thể giúp chị ấy giải quyết công việc hằng ngày." },
+                    { label: "Kết bài", en: "For these reasons, I think taking more regular breaks is the best choice for her.", vi: "Vì những lý do này, tôi nghĩ nghỉ giải lao thường xuyên hơn là lựa chọn tốt nhất cho chị ấy." }
+                ]
+            },
+            {
+                id: "p2-4",
+                num: 4,
+                category: "Học tập & Sức khỏe",
+                shortTitle: "Parents' health & longevity",
+                situationEn: "4. Your parents want to improve their health and live longer.",
+                situationVi: "4. Bố mẹ bạn muốn cải thiện sức khỏe và sống thọ hơn.",
+                bestChoiceEn: "Best choice: Doing yoga",
+                bestChoiceVi: "Lựa chọn tốt nhất: Tập yoga",
+                paragraphs: [
+                    { label: "Mở bài", en: "In my opinion, doing yoga is the best choice for my parents.", vi: "Theo ý kiến của tôi, tập yoga là lựa chọn tốt nhất cho bố mẹ tôi." },
+                    { label: "Lý do 1", en: "First, yoga is good for both physical and mental health. It helps them relax and reduce stress.", vi: "Đầu tiên, yoga tốt cho cả sức khỏe thể chất lẫn tinh thần. Nó giúp bố mẹ thư giãn và giảm căng thẳng." },
+                    { label: "Lý do 2", en: "Also, they can do yoga at home without spending much money. It is suitable for people of different ages.", vi: "Ngoài ra, bố mẹ có thể tập yoga ngay tại nhà mà không tốn nhiều tiền. Bộ môn này phù hợp với mọi lứa tuổi khác nhau." },
+                    { label: "Từ chối 1", en: "I do not choose drinking less alcohol because it is only one way to improve their health.", vi: "Tôi không chọn việc uống ít rượu bia hơn vì đó chỉ là một cách đơn lẻ để cải thiện sức khỏe." },
+                    { label: "Từ chối 2", en: "Also, I do not choose running because it may be difficult for them if they are not used to doing exercise.", vi: "Bên cạnh đó, tôi không chọn chạy bộ vì việc này có thể khó khăn đối với bố mẹ nếu họ chưa quen tập thể dục." },
+                    { label: "Kết bài", en: "For these reasons, I think doing yoga is the best choice for them.", vi: "Vì những lý do này, tôi nghĩ tập yoga là lựa chọn tốt nhất cho bố mẹ." }
+                ]
+            },
+            {
+                id: "p2-5",
+                num: 5,
+                category: "Học tập & Sức khỏe",
+                shortTitle: "Aunt's healthier lifestyle",
+                situationEn: "5. Your aunt wants to have a healthier lifestyle.",
+                situationVi: "5. Dì/cô của bạn muốn có một lối sống lành mạnh hơn.",
+                bestChoiceEn: "Best choice: Eating more fruits and vegetables",
+                bestChoiceVi: "Lựa chọn tốt nhất: Ăn nhiều trái cây và rau củ hơn",
+                paragraphs: [
+                    { label: "Mở bài", en: "In my opinion, eating more fruits and vegetables is the best choice for my aunt.", vi: "Theo ý kiến của tôi, ăn nhiều trái cây và rau củ hơn là lựa chọn tốt nhất cho dì của tôi." },
+                    { label: "Lý do 1", en: "First, fruits and vegetables contain many vitamins and minerals. They help her stay healthy and have more energy.", vi: "Đầu tiên, trái cây và rau củ chứa rất nhiều vitamin và khoáng chất. Chúng giúp dì luôn khỏe mạnh và tràn đầy năng lượng." },
+                    { label: "Lý do 2", en: "Also, she can easily buy them at supermarkets or local markets. They are also easy to prepare.", vi: "Ngoài ra, dì có thể dễ dàng mua chúng ở siêu thị hoặc chợ địa phương. Chúng cũng rất dễ chế biến." },
+                    { label: "Từ chối 1", en: "I do not choose preparing fresh meals at home because it takes a lot of time, especially when she is busy with work.", vi: "Tôi không chọn việc tự nấu các bữa ăn tươi tại nhà vì việc đó tốn nhiều thời gian, đặc biệt là khi dì bận rộn với công việc." },
+                    { label: "Từ chối 2", en: "Also, I do not choose having regular physical activities because she may not have enough free time.", vi: "Bên cạnh đó, tôi không chọn tham gia các hoạt động thể chất thường xuyên vì dì có thể không có đủ thời gian rảnh." },
+                    { label: "Kết bài", en: "For these reasons, I think eating more fruits and vegetables is the best choice for her.", vi: "Vì những lý do này, tôi nghĩ ăn nhiều trái cây và rau củ hơn là lựa chọn tốt nhất cho dì ấy." }
+                ]
+            },
+            {
+                id: "p2-6",
+                num: 6,
+                category: "Học tập & Sức khỏe",
+                shortTitle: "Uncle more physically active",
+                situationEn: "6. Your uncle wants to become more physically active.",
+                situationVi: "6. Chú/cậu của bạn muốn trở nên năng động hơn về mặt thể chất.",
+                bestChoiceEn: "Best choice: Joining a group fitness class",
+                bestChoiceVi: "Lựa chọn tốt nhất: Tham gia một lớp thể dục nhóm",
+                paragraphs: [
+                    { label: "Mở bài", en: "In my opinion, joining a group fitness class is the best choice for my uncle.", vi: "Theo ý kiến của tôi, tham gia một lớp thể dục nhóm là lựa chọn tốt nhất cho chú của tôi." },
+                    { label: "Lý do 1", en: "First, he can exercise with other people. This makes him feel more excited and motivated.", vi: "Đầu tiên, chú có thể tập thể dục cùng với những người khác. Điều này khiến chú cảm thấy hào hứng và có động lực hơn." },
+                    { label: "Lý do 2", en: "Also, he can learn how to do exercises correctly from a fitness teacher.", vi: "Ngoài ra, chú có thể học cách tập luyện đúng động tác từ huấn luyện viên thể hình." },
+                    { label: "Từ chối 1", en: "I do not choose building a healthy diet because eating well is important, but it does not help him become more physically active.", vi: "Tôi không chọn xây dựng chế độ ăn lành mạnh vì ăn uống tốt tuy quan trọng nhưng không giúp chú vận động thể chất nhiều hơn." },
+                    { label: "Từ chối 2", en: "Also, I do not choose using a fitness tracker because it only checks his activities and does not make him exercise.", vi: "Bên cạnh đó, tôi không chọn dùng thiết bị theo dõi sức khỏe vì nó chỉ kiểm tra hoạt động chứ không thúc đẩy chú tập thể dục." },
+                    { label: "Kết bài", en: "For these reasons, I think joining a group fitness class is the best choice for him.", vi: "Vì những lý do này, tôi nghĩ tham gia một lớp thể dục nhóm là lựa chọn tốt nhất cho chú ấy." }
+                ]
+            },
+            {
+                id: "p2-7",
+                num: 7,
+                category: "Quà tặng, Bạn bè & Sự kiện",
+                shortTitle: "Parents' wedding anniversary gift",
+                situationEn: "7. Choosing a wedding anniversary present for your parents.",
+                situationVi: "7. Chọn quà kỷ niệm ngày cưới cho bố mẹ bạn.",
+                bestChoiceEn: "Best choice: A photo album of the whole family",
+                bestChoiceVi: "Lựa chọn tốt nhất: Một cuốn album ảnh của cả gia đình",
+                paragraphs: [
+                    { label: "Mở bài", en: "In my opinion, a photo album of the whole family is the best choice for my parents.", vi: "Theo ý kiến của tôi, một cuốn album ảnh của cả gia đình là lựa chọn tốt nhất cho bố mẹ tôi." },
+                    { label: "Lý do 1", en: "First, it is a special and meaningful present. It can remind them of many happy memories.", vi: "Đầu tiên, đây là một món quà đặc biệt và đầy ý nghĩa. Nó có thể gợi nhắc cho bố mẹ về nhiều kỷ niệm hạnh phúc." },
+                    { label: "Lý do 2", en: "Also, they can look at the photos whenever they want. It can bring the whole family closer.", vi: "Ngoài ra, bố mẹ có thể xem lại những bức ảnh bất cứ khi nào muốn. Điều này giúp gắn kết cả gia đình lại gần nhau hơn." },
+                    { label: "Từ chối 1", en: "I do not choose a wedding cake because it can only be enjoyed for a short time.", vi: "Tôi không chọn bánh cưới vì nó chỉ có thể thưởng thức trong một thời gian ngắn." },
+                    { label: "Từ chối 2", en: "Also, I do not choose a five-day beach holiday because it may cost a lot of money.", vi: "Bên cạnh đó, tôi không chọn kỳ nghỉ bãi biển 5 ngày vì chuyến đi đó có thể tốn rất nhiều tiền." },
+                    { label: "Kết bài", en: "For these reasons, I think a photo album is the best present for their wedding anniversary.", vi: "Vì những lý do này, tôi nghĩ album ảnh là món quà tuyệt vời nhất cho ngày kỷ niệm cưới của bố mẹ." }
+                ]
+            },
+            {
+                id: "p2-8",
+                num: 8,
+                category: "Quà tặng, Bạn bè & Sự kiện",
+                shortTitle: "Friends visiting this weekend",
+                situationEn: "8. Your friends from another city are visiting this weekend.",
+                situationVi: "8. Những người bạn từ thành phố khác sẽ đến thăm vào cuối tuần này.",
+                bestChoiceEn: "Best choice: Going sightseeing",
+                bestChoiceVi: "Lựa chọn tốt nhất: Đi tham quan ngắm cảnh",
+                paragraphs: [
+                    { label: "Mở bài", en: "In my opinion, going sightseeing is the best choice for my friends and me.", vi: "Theo ý kiến của tôi, đi tham quan ngắm cảnh là lựa chọn tốt nhất cho tôi và các bạn." },
+                    { label: "Lý do 1", en: "First, we can visit famous places and learn more about the city.", vi: "Đầu tiên, chúng tôi có thể ghé thăm những địa điểm nổi tiếng và tìm hiểu thêm về thành phố." },
+                    { label: "Lý do 2", en: "Also, we can take many beautiful photos and have great memories together. It is a good way to enjoy our weekend.", vi: "Ngoài ra, chúng tôi có thể chụp nhiều bức ảnh đẹp và có những kỷ niệm tuyệt vời bên nhau. Đó là một cách hay để tận hưởng ngày cuối tuần." },
+                    { label: "Từ chối 1", en: "I do not choose cooking a meal together at home because it may take a lot of time to prepare food.", vi: "Tôi không chọn việc cùng nhau nấu ăn ở nhà vì có thể mất rất nhiều thời gian để chuẩn bị đồ ăn." },
+                    { label: "Từ chối 2", en: "Also, I do not choose eating out because we can do it at any time, and it is not a very special activity.", vi: "Bên cạnh đó, tôi không chọn đi ăn ngoài vì chúng tôi có thể làm điều đó bất cứ lúc nào và nó không phải là một hoạt động quá đặc biệt." },
+                    { label: "Kết bài", en: "For these reasons, I think going sightseeing is the best choice for us.", vi: "Vì những lý do này, tôi nghĩ đi tham quan ngắm cảnh là lựa chọn tốt nhất cho chúng tôi." }
+                ]
+            },
+            {
+                id: "p2-9",
+                num: 9,
+                category: "Quà tặng, Bạn bè & Sự kiện",
+                shortTitle: "Birthday gift for best friend",
+                situationEn: "9. Choosing a birthday gift for your best friend.",
+                situationVi: "9. Chọn một món quà sinh nhật cho bạn thân của bạn.",
+                bestChoiceEn: "Best choice: A book",
+                bestChoiceVi: "Lựa chọn tốt nhất: Một cuốn sách",
+                paragraphs: [
+                    { label: "Mở bài", en: "In my opinion, a book is the best choice for my best friend.", vi: "Theo ý kiến của tôi, một cuốn sách là lựa chọn tốt nhất cho bạn thân của tôi." },
+                    { label: "Lý do 1", en: "First, a book is a useful and meaningful present. It can help her learn new things and get more knowledge.", vi: "Đầu tiên, sách là một món quà hữu ích và ý nghĩa. Nó có thể giúp cô ấy học hỏi những điều mới mẻ và trau dồi thêm kiến thức." },
+                    { label: "Lý do 2", en: "Also, she can read it in her free time and keep it for many years.", vi: "Ngoài ra, cô ấy có thể đọc sách vào thời gian rảnh và lưu giữ nó trong nhiều năm." },
+                    { label: "Từ chối 1", en: "I do not choose a music show ticket because she may not like the singer or the music.", vi: "Tôi không chọn vé xem ca nhạc vì có thể cô ấy không thích ca sĩ hoặc thể loại nhạc đó." },
+                    { label: "Từ chối 2", en: "Also, I do not choose a coupon because it may not be very special for her birthday.", vi: "Bên cạnh đó, tôi không chọn phiếu giảm giá vì món quà này không thực sự đặc biệt cho dịp sinh nhật của cô ấy." },
+                    { label: "Kết bài", en: "For these reasons, I think a book is the best choice for her.", vi: "Vì những lý do này, tôi nghĩ một cuốn sách là lựa chọn tốt nhất cho cô ấy." }
+                ]
+            },
+            {
+                id: "p2-10",
+                num: 10,
+                category: "Quà tặng, Bạn bè & Sự kiện",
+                shortTitle: "Place for best friend's party",
+                situationEn: "10. Choosing a place for your best friend's birthday party.",
+                situationVi: "10. Chọn địa điểm tổ chức tiệc sinh nhật cho bạn thân của bạn.",
+                bestChoiceEn: "Best choice: A park",
+                bestChoiceVi: "Lựa chọn tốt nhất: Công viên",
+                paragraphs: [
+                    { label: "Mở bài", en: "In my opinion, a park is the best choice for my best friend's birthday party.", vi: "Theo ý kiến của tôi, công viên là lựa chọn tốt nhất cho bữa tiệc sinh nhật của bạn thân tôi." },
+                    { label: "Lý do 1", en: "First, a park has a lot of space for different activities and games. Everyone can have fun together.", vi: "Đầu tiên, công viên có không gian rộng rãi cho nhiều hoạt động và trò chơi khác nhau. Mọi người có thể cùng nhau vui đùa." },
+                    { label: "Lý do 2", en: "Also, we can enjoy fresh air and take beautiful photos. It is also cheaper than many other places.", vi: "Ngoài ra, chúng tôi có thể tận hưởng không khí trong lành và chụp những bức ảnh đẹp. Chi phí ở đây cũng rẻ hơn nhiều địa điểm khác." },
+                    { label: "Từ chối 1", en: "I do not choose a fast-food restaurant because it may be crowded and noisy.", vi: "Tôi không chọn nhà hàng thức ăn nhanh vì ở đó có thể rất đông đúc và ồn ào." },
+                    { label: "Từ chối 2", en: "Also, I do not choose my house because it may not have enough space for all the guests.", vi: "Bên cạnh đó, tôi không chọn nhà riêng của mình vì có thể không đủ không gian cho tất cả khách mời." },
+                    { label: "Kết bài", en: "For these reasons, I think a park is the best choice for the party.", vi: "Vì những lý do này, tôi nghĩ công viên là lựa chọn tốt nhất cho bữa tiệc." }
+                ]
+            },
+            {
+                id: "p2-11",
+                num: 11,
+                category: "Quà tặng, Bạn bè & Sự kiện",
+                shortTitle: "Clothes for graduation photos",
+                situationEn: "11. Choosing clothes for high school graduation photos.",
+                situationVi: "11. Chọn trang phục chụp ảnh kỷ yếu tốt nghiệp cấp ba.",
+                bestChoiceEn: "Best choice: Taking photos with formal clothes",
+                bestChoiceVi: "Lựa chọn tốt nhất: Chụp ảnh với trang phục trang trọng",
+                paragraphs: [
+                    { label: "Mở bài", en: "In my opinion, taking photos with formal clothes is the best choice for my classmates.", vi: "Theo ý kiến của tôi, chụp ảnh với trang phục trang trọng là lựa chọn tốt nhất cho các bạn cùng lớp của tôi." },
+                    { label: "Lý do 1", en: "First, formal clothes make the photos look beautiful and professional. They are suitable for such an important event.", vi: "Đầu tiên, trang phục trang trọng giúp những bức ảnh trông đẹp và chuyên nghiệp hơn. Chúng rất phù hợp cho một sự kiện quan trọng như vậy." },
+                    { label: "Lý do 2", en: "Also, these photos can become wonderful memories of our school life. We can keep them for many years.", vi: "Ngoài ra, những bức ảnh này sẽ trở thành kỷ niệm tuyệt vời của thời học sinh. Chúng tôi có thể lưu giữ chúng trong nhiều năm." },
+                    { label: "Từ chối 1", en: "I do not choose taking photos with informal clothes because they may not look suitable for graduation.", vi: "Tôi không chọn chụp ảnh với trang phục thường ngày vì chúng có thể trông không phù hợp với lễ tốt nghiệp." },
+                    { label: "Từ chối 2", en: "Also, I do not choose taking no photos at all because we may miss a special memory with our friends.", vi: "Bên cạnh đó, tôi không chọn việc không chụp bức ảnh nào cả vì chúng tôi có thể bỏ lỡ một kỷ niệm đặc biệt bên bạn bè." },
+                    { label: "Kết bài", en: "For these reasons, I think taking photos with formal clothes is the best choice.", vi: "Vì những lý do này, tôi nghĩ chụp ảnh với trang phục trang trọng là lựa chọn tốt nhất." }
+                ]
+            },
+            {
+                id: "p2-12",
+                num: 12,
+                category: "Quà tặng, Bạn bè & Sự kiện",
+                shortTitle: "Welcome gift for cousin",
+                situationEn: "12. Choosing a welcome present for your cousin.",
+                situationVi: "12. Chọn một món quà chào mừng cho anh/em họ của bạn.",
+                bestChoiceEn: "Best choice: A smartphone",
+                bestChoiceVi: "Lựa chọn tốt nhất: Một chiếc điện thoại thông minh",
+                paragraphs: [
+                    { label: "Mở bài", en: "In my opinion, a smartphone is the best choice for my cousin.", vi: "Theo ý kiến của tôi, một chiếc điện thoại thông minh là lựa chọn tốt nhất cho anh/em họ của tôi." },
+                    { label: "Lý do 1", en: "First, he can use it to contact his family and friends easily. This is very useful in daily life.", vi: "Đầu tiên, cậu ấy có thể dùng nó để liên lạc với gia đình và bạn bè dễ dàng. Điều này rất hữu ích trong cuộc sống hằng ngày." },
+                    { label: "Lý do 2", en: "Also, he can use it for studying, working and finding information online.", vi: "Ngoài ra, cậu ấy có thể sử dụng nó để học tập, làm việc và tìm kiếm thông tin trực tuyến." },
+                    { label: "Từ chối 1", en: "I do not choose a motorbike because it is quite expensive and he may not need one immediately.", vi: "Tôi không chọn xe máy vì nó khá đắt tiền và có thể cậu ấy chưa cần đến ngay lập tức." },
+                    { label: "Từ chối 2", en: "Also, I do not choose giving him some money because it is not as special or meaningful as a present.", vi: "Bên cạnh đó, tôi không chọn tặng tiền mặt vì nó không đặc biệt và ý nghĩa bằng một món quà." },
+                    { label: "Kết bài", en: "For these reasons, I think a smartphone is the best choice for him.", vi: "Vì những lý do này, tôi nghĩ một chiếc điện thoại thông minh là lựa chọn tốt nhất cho cậu ấy." }
+                ]
+            },
+            {
+                id: "p2-13",
+                num: 13,
+                category: "Lối sống, Kinh doanh & Công nghệ",
+                shortTitle: "Female friend eating healthier",
+                situationEn: "13. Your female friend wants to start eating healthier.",
+                situationVi: "13. Một người bạn nữ của bạn muốn bắt đầu ăn uống lành mạnh hơn.",
+                bestChoiceEn: "Best choice: Eating more fruits and vegetables",
+                bestChoiceVi: "Lựa chọn tốt nhất: Ăn nhiều trái cây và rau củ hơn",
+                paragraphs: [
+                    { label: "Mở bài", en: "In my opinion, eating more fruits and vegetables is the best choice for my friend.", vi: "Theo ý kiến của tôi, ăn nhiều trái cây và rau củ hơn là lựa chọn tốt nhất cho bạn của tôi." },
+                    { label: "Lý do 1", en: "First, they contain many vitamins and minerals. They are good for her health and help her feel better.", vi: "Đầu tiên, chúng chứa nhiều vitamin và khoáng chất. Chúng tốt cho sức khỏe và giúp cô ấy cảm thấy khỏe khoắn hơn." },
+                    { label: "Lý do 2", en: "Also, she can easily add them to her daily meals. They are also easy to find in supermarkets.", vi: "Ngoài ra, cô ấy có thể dễ dàng thêm chúng vào bữa ăn hằng ngày. Chúng cũng rất dễ tìm mua trong siêu thị." },
+                    { label: "Từ chối 1", en: "I do not choose cooking at home because it takes time, especially when she is busy.", vi: "Tôi không chọn việc tự nấu ăn ở nhà vì nó tốn nhiều thời gian, đặc biệt là khi cô ấy bận rộn." },
+                    { label: "Từ chối 2", en: "Also, I do not choose limiting processed foods because it only means eating less of some foods, not adding more healthy food to her meals.", vi: "Bên cạnh đó, tôi không chọn hạn chế thực phẩm chế biến sẵn vì điều đó chỉ có nghĩa là ăn ít đi một số món chứ không bổ sung thêm thực phẩm lành mạnh vào bữa ăn." },
+                    { label: "Kết bài", en: "For these reasons, I think eating more fruits and vegetables is the best choice for her.", vi: "Vì những lý do này, tôi nghĩ ăn nhiều trái cây và rau củ hơn là lựa chọn tốt nhất cho cô ấy." }
+                ]
+            },
+            {
+                id: "p2-14",
+                num: 14,
+                category: "Lối sống, Kinh doanh & Công nghệ",
+                shortTitle: "Birthday party menu",
+                situationEn: "14. Choosing a birthday party menu.",
+                situationVi: "14. Chọn thực đơn cho bữa tiệc sinh nhật.",
+                bestChoiceEn: "Best choice: A BBQ party",
+                bestChoiceVi: "Lựa chọn tốt nhất: Một bữa tiệc nướng BBQ",
+                paragraphs: [
+                    { label: "Mở bài", en: "In my opinion, a BBQ party is the best choice for the birthday party.", vi: "Theo ý kiến của tôi, tiệc nướng BBQ là lựa chọn tốt nhất cho bữa tiệc sinh nhật." },
+                    { label: "Lý do 1", en: "First, everyone can enjoy delicious food together. There are many kinds of food to choose from.", vi: "Đầu tiên, mọi người có thể cùng nhau thưởng thức những món ăn ngon. Có rất nhiều loại đồ ăn để lựa chọn." },
+                    { label: "Lý do 2", en: "Also, a BBQ party is fun because family members can cook and talk together. It can create happy memories.", vi: "Ngoài ra, tiệc BBQ rất vui vì các thành viên trong gia đình có thể vừa nướng đồ ăn vừa trò chuyện cùng nhau. Nó giúp tạo nên những kỷ niệm vui vẻ." },
+                    { label: "Từ chối 1", en: "I do not choose a home-cooked meal because it may be too simple for a birthday party.", vi: "Tôi không chọn bữa cơm gia đình thông thường vì nó có thể quá đơn giản cho một bữa tiệc sinh nhật." },
+                    { label: "Từ chối 2", en: "Also, I do not choose a seafood buffet because it may cost a lot of money.", vi: "Bên cạnh đó, tôi không chọn tiệc buffet hải sản vì chi phí có thể rất đắt đỏ." },
+                    { label: "Kết bài", en: "For these reasons, I think a BBQ party is the best choice.", vi: "Vì những lý do này, tôi nghĩ tiệc nướng BBQ là lựa chọn tốt nhất." }
+                ]
+            },
+            {
+                id: "p2-15",
+                num: 15,
+                category: "Lối sống, Kinh doanh & Công nghệ",
+                shortTitle: "Type of restaurant to open",
+                situationEn: "15. Choosing a type of restaurant to open.",
+                situationVi: "15. Chọn loại hình nhà hàng để mở kinh doanh.",
+                bestChoiceEn: "Best choice: A Vietnamese restaurant",
+                bestChoiceVi: "Lựa chọn tốt nhất: Một nhà hàng Việt Nam",
+                paragraphs: [
+                    { label: "Mở bài", en: "In my opinion, opening a Vietnamese restaurant is the best choice.", vi: "Theo ý kiến của tôi, mở một nhà hàng Việt Nam là lựa chọn tốt nhất." },
+                    { label: "Lý do 1", en: "First, Vietnamese food is popular with both local people and foreign visitors. There are many delicious dishes to choose from.", vi: "Đầu tiên, ẩm thực Việt Nam được cả người dân địa phương lẫn du khách nước ngoài yêu thích. Có rất nhiều món ăn ngon để lựa chọn." },
+                    { label: "Lý do 2", en: "Also, the ingredients are easy to find in Vietnam, so I can save money.", vi: "Ngoài ra, nguyên liệu rất dễ tìm ở Việt Nam nên tôi có thể tiết kiệm chi phí." },
+                    { label: "Từ chối 1", en: "I do not choose a breakfast diner because it mainly serves customers in the morning.", vi: "Tôi không chọn quán ăn sáng vì quán chủ yếu chỉ phục vụ khách hàng vào buổi sáng." },
+                    { label: "Từ chối 2", en: "Also, I do not choose a café and bakery because there are already many similar places, so the competition may be high.", vi: "Bên cạnh đó, tôi không chọn quán cà phê và tiệm bánh vì đã có quá nhiều nơi tương tự nên mức độ cạnh tranh sẽ rất cao." },
+                    { label: "Kết bài", en: "For these reasons, I think a Vietnamese restaurant is the best choice.", vi: "Vì những lý do này, tôi nghĩ mở một nhà hàng Việt Nam là lựa chọn tốt nhất." }
+                ]
+            },
+            {
+                id: "p2-16",
+                num: 16,
+                category: "Lối sống, Kinh doanh & Công nghệ",
+                shortTitle: "Technology gift for friend",
+                situationEn: "16. Choosing a technology gift for your friend.",
+                situationVi: "16. Chọn một món quà công nghệ cho bạn của bạn.",
+                bestChoiceEn: "Best choice: A new laptop",
+                bestChoiceVi: "Lựa chọn tốt nhất: Một chiếc máy tính xách tay mới",
+                paragraphs: [
+                    { label: "Mở bài", en: "In my opinion, a new laptop is the best choice for my friend.", vi: "Theo ý kiến của tôi, một chiếc laptop mới là lựa chọn tốt nhất cho bạn của tôi." },
+                    { label: "Lý do 1", en: "First, a laptop is very useful for studying and working. He can use it to do homework, write documents and search for information.", vi: "Đầu tiên, laptop rất hữu ích cho việc học tập và làm việc. Cậu ấy có thể dùng nó để làm bài tập về nhà, soạn thảo tài liệu và tìm kiếm thông tin." },
+                    { label: "Lý do 2", en: "Also, he can use it for a long time. It is a good investment for his future.", vi: "Ngoài ra, cậu ấy có thể sử dụng nó trong thời gian dài. Đây là một khoản đầu tư tốt cho tương lai của cậu ấy." },
+                    { label: "Từ chối 1", en: "I do not choose a tablet because it may not be as convenient as a laptop for doing difficult tasks.", vi: "Tôi không chọn máy tính bảng vì nó có thể không tiện lợi bằng laptop khi thực hiện các tác vụ phức tạp." },
+                    { label: "Từ chối 2", en: "Also, I do not choose a smartphone because he may already have one.", vi: "Bên cạnh đó, tôi không chọn điện thoại thông minh vì có thể cậu ấy đã có một chiếc rồi." },
+                    { label: "Kết bài", en: "For these reasons, I think a new laptop is the best choice for him.", vi: "Vì những lý do này, tôi nghĩ một chiếc laptop mới là lựa chọn tốt nhất cho cậu ấy." }
+                ]
+            },
+            {
+                id: "p2-17",
+                num: 17,
+                category: "Lối sống, Kinh doanh & Công nghệ",
+                shortTitle: "Tech tools to help sister study",
+                situationEn: "17. Choosing technology tools to help your sister study.",
+                situationVi: "17. Chọn công cụ công nghệ để giúp em gái bạn học tập.",
+                bestChoiceEn: "Best choice: Online learning platforms",
+                bestChoiceVi: "Lựa chọn tốt nhất: Các nền tảng học trực tuyến",
+                paragraphs: [
+                    { label: "Mở bài", en: "In my opinion, online learning platforms are the best choice for my sister.", vi: "Theo ý kiến của tôi, các nền tảng học trực tuyến là lựa chọn tốt nhất cho em gái tôi." },
+                    { label: "Lý do 1", en: "First, she can study many different subjects online. There are many useful lessons and videos.", vi: "Đầu tiên, em ấy có thể học nhiều môn học khác nhau trên mạng. Có rất nhiều bài giảng và video hữu ích." },
+                    { label: "Lý do 2", en: "Also, she can study anytime and anywhere. This helps her save time and prepare better for her final exams.", vi: "Ngoài ra, em ấy có thể học mọi lúc mọi nơi. Điều này giúp em ấy tiết kiệm thời gian và chuẩn bị tốt hơn cho kỳ thi cuối kỳ." },
+                    { label: "Từ chối 1", en: "I do not choose note-taking apps because they only help her organize information, but they do not provide many lessons.", vi: "Tôi không chọn ứng dụng ghi chú vì chúng chỉ giúp em ấy sắp xếp thông tin chứ không cung cấp nhiều bài giảng." },
+                    { label: "Từ chối 2", en: "Also, I do not choose flashcard apps because they are mainly useful for learning new words and remembering facts.", vi: "Bên cạnh đó, tôi không chọn ứng dụng thẻ ghi nhớ (flashcard) vì chúng chủ yếu chỉ hữu ích cho việc học từ mới và ghi nhớ kiến thức rời rạc." },
+                    { label: "Kết bài", en: "For these reasons, I think online learning platforms are the best choice for her.", vi: "Vì những lý do này, tôi nghĩ các nền tảng học trực tuyến là lựa chọn tốt nhất cho em ấy." }
+                ]
+            },
+            {
+                id: "p2-18",
+                num: 18,
+                category: "Lối sống, Kinh doanh & Công nghệ",
+                shortTitle: "Tech to help mom with housework",
+                situationEn: "18. Choosing technology to help your mother with housework.",
+                situationVi: "18. Chọn thiết bị công nghệ để giúp mẹ bạn làm việc nhà.",
+                bestChoiceEn: "Best choice: A robotic vacuum cleaner",
+                bestChoiceVi: "Lựa chọn tốt nhất: Một chiếc robot hút bụi",
+                paragraphs: [
+                    { label: "Mở bài", en: "In my opinion, a robotic vacuum cleaner is the best choice for my mother.", vi: "Theo ý kiến của tôi, một chiếc robot hút bụi là lựa chọn tốt nhất cho mẹ tôi." },
+                    { label: "Lý do 1", en: "First, it can clean the floor automatically. This helps her save time and energy.", vi: "Đầu tiên, nó có thể tự động lau dọn sàn nhà. Điều này giúp mẹ tiết kiệm thời gian và công sức." },
+                    { label: "Lý do 2", en: "Also, she can do other housework or relax while the robot is cleaning. It is very convenient for daily life.", vi: "Ngoài ra, mẹ có thể làm các việc nhà khác hoặc nghỉ ngơi trong khi robot đang dọn dẹp. Nó rất tiện lợi cho cuộc sống hằng ngày." },
+                    { label: "Từ chối 1", en: "I do not choose a smart home assistant because it may not help her much with housework.", vi: "Tôi không chọn trợ lý nhà thông minh vì thiết bị này không giúp mẹ được nhiều trong việc dọn dẹp nhà cửa." },
+                    { label: "Từ chối 2", en: "Also, I do not choose a smart kitchen appliance because it can only help her prepare food and does not clean the house.", vi: "Bên cạnh đó, tôi không chọn thiết bị nhà bếp thông minh vì nó chỉ hỗ trợ chuẩn bị thức ăn chứ không thể dọn dẹp nhà cửa." },
+                    { label: "Kết bài", en: "For these reasons, I think a robotic vacuum cleaner is the best choice for her.", vi: "Vì những lý do này, tôi nghĩ một chiếc robot hút bụi là lựa chọn tốt nhất cho mẹ." }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // APP STATE
+        // ==========================================
+        let activePart = 'part1'; // 'part1' | 'part2'
+        let currentItemId = 'p1-1';
+        let learnedIds = JSON.parse(localStorage.getItem('speaking_v2_learned_ids') || '[]');
+        let currentFilter = 'all'; // 'all' | 'unlearned' | 'learned'
+        let searchQuery = '';
+        let showAllTranslations = false;
+        let blurMode = false;
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            setupMobileSidebar();
+            updateOverallProgressUI();
+            switchPart('part1');
+            lucide.createIcons();
+        });
+
+        function setupMobileSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            const openBtn = document.getElementById('mobile-menu-btn');
+            const closeBtn = document.getElementById('close-sidebar-btn');
+
+            function openSidebar() {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            }
+            function closeSidebar() {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+
+            openBtn.addEventListener('click', openSidebar);
+            closeBtn.addEventListener('click', closeSidebar);
+            backdrop.addEventListener('click', closeSidebar);
+        }
+
+        // ==========================================
+        // PART SWITCHER & SEARCH & FILTER
+        // ==========================================
+        function switchPart(part) {
+            stopSpeech();
+            activePart = part;
+
+            const tab1 = document.getElementById('tab-part1');
+            const tab2 = document.getElementById('tab-part2');
+            const sidebarTitle = document.getElementById('sidebar-title');
+
+            if (part === 'part1') {
+                tab1.className = 'flex items-center justify-center gap-2 py-2 px-3 rounded-xl font-display font-bold text-xs sm:text-sm transition-all bg-gradient-to-r from-pink-500 to-pink-600 text-white shadow-sm';
+                tab2.className = 'flex items-center justify-center gap-2 py-2 px-3 rounded-xl font-display font-bold text-xs sm:text-sm transition-all text-charcoal hover:bg-pink-50';
+                sidebarTitle.textContent = 'Part 1: 9 Chủ đề (72 câu)';
+                if (!currentItemId.startsWith('p1-')) {
+                    currentItemId = part1Data[0].id;
+                }
+            } else {
+                tab2.className = 'flex items-center justify-center gap-2 py-2 px-3 rounded-xl font-display font-bold text-xs sm:text-sm transition-all bg-gradient-to-r from-pink-500 to-pink-600 text-white shadow-sm';
+                tab1.className = 'flex items-center justify-center gap-2 py-2 px-3 rounded-xl font-display font-bold text-xs sm:text-sm transition-all text-charcoal hover:bg-pink-50';
+                sidebarTitle.textContent = 'Part 2: 18 Tình huống';
+                if (!currentItemId.startsWith('p2-')) {
+                    currentItemId = part2Data[0].id;
+                }
+            }
+
+            renderSidebar();
+            renderQuickPills();
+            loadItem(currentItemId);
+        }
+
+        function handleSearch(val) {
+            searchQuery = val.trim().toLowerCase();
+            const clearBtn = document.getElementById('clear-search-btn');
+            if (searchQuery) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+            renderSidebar();
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('search-input');
+            input.value = '';
+            handleSearch('');
+        }
+
+        function filterTopics(type) {
+            currentFilter = type;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-pink-600', 'text-white', 'shadow-2xs');
+                btn.classList.add('bg-pink-50', 'text-pink-600');
+            });
+            const activeBtn = document.getElementById(`filter-${type}`);
+            activeBtn.classList.remove('bg-pink-50', 'text-pink-600');
+            activeBtn.classList.add('bg-pink-600', 'text-white', 'shadow-2xs');
+            
+            renderSidebar();
+        }
+
+        function getFilteredDataset() {
+            const source = activePart === 'part1' ? part1Data : part2Data;
+            return source.filter(item => {
+                // Learned status filter
+                const isLearned = learnedIds.includes(item.id);
+                if (currentFilter === 'learned' && !isLearned) return false;
+                if (currentFilter === 'unlearned' && isLearned) return false;
+
+                // Keyword search filter
+                if (!searchQuery) return true;
+                if (activePart === 'part1') {
+                    const matchTitle = item.titleEn.toLowerCase().includes(searchQuery) || item.titleVi.toLowerCase().includes(searchQuery);
+                    const matchQA = item.questions.some(q => 
+                        q.qEn.toLowerCase().includes(searchQuery) || 
+                        q.aEn.toLowerCase().includes(searchQuery) ||
+                        q.qVi.toLowerCase().includes(searchQuery) ||
+                        q.aVi.toLowerCase().includes(searchQuery)
+                    );
+                    return matchTitle || matchQA;
+                } else {
+                    const matchTitle = item.shortTitle.toLowerCase().includes(searchQuery) || 
+                                       item.situationEn.toLowerCase().includes(searchQuery) ||
+                                       item.bestChoiceEn.toLowerCase().includes(searchQuery) ||
+                                       item.category.toLowerCase().includes(searchQuery);
+                    const matchPara = item.paragraphs.some(p => 
+                        p.en.toLowerCase().includes(searchQuery) || 
+                        p.vi.toLowerCase().includes(searchQuery)
+                    );
+                    return matchTitle || matchPara;
+                }
+            });
+        }
+
+        // ==========================================
+        // RENDER SIDEBAR & QUICK PILLS
+        // ==========================================
+        function renderSidebar() {
+            const listEl = document.getElementById('topic-list');
+            listEl.innerHTML = '';
+            const filtered = getFilteredDataset();
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-10 px-4 text-gray-400 text-xs sm:text-sm">
+                        <i data-lucide="search-x" class="w-8 h-8 mx-auto mb-2 text-pink-300"></i>
+                        <p>Không tìm thấy chủ đề phù hợp.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            let lastCategory = '';
+            filtered.forEach(item => {
+                if (activePart === 'part2' && item.category !== lastCategory && currentFilter === 'all' && !searchQuery) {
+                    lastCategory = item.category;
+                    const catHeader = document.createElement('div');
+                    catHeader.className = 'text-[11px] font-bold uppercase tracking-wider text-pink-500 px-2 pt-3 pb-1';
+                    catHeader.textContent = item.category;
+                    listEl.appendChild(catHeader);
+                }
+
+                const isActive = item.id === currentItemId;
+                const isLearned = learnedIds.includes(item.id);
+
+                const btn = document.createElement('button');
+                btn.onclick = () => {
+                    loadItem(item.id);
+                    document.getElementById('sidebar').classList.add('-translate-x-full');
+                    document.getElementById('sidebar-backdrop').classList.add('hidden');
+                };
+
+                btn.className = `w-full text-left p-3 rounded-2xl transition-all flex items-center justify-between gap-2.5 border ${
+                    isActive 
+                        ? 'bg-gradient-to-r from-pink-600 to-pink-500 text-white border-pink-600 shadow-sm shadow-pink-200' 
+                        : 'bg-white hover:bg-pink-50/90 text-charcoal border-pink-100'
+                }`;
+
+                const primaryLabel = activePart === 'part1' ? item.titleEn : item.shortTitle;
+                const subLabel = activePart === 'part1' ? `${item.titleVi} (${item.questions.length} câu)` : item.bestChoiceEn.replace('Best choice: ', '');
+
+                btn.innerHTML = `
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-7 h-7 rounded-xl flex items-center justify-center font-display font-bold text-xs shrink-0 ${
+                            isActive ? 'bg-white text-pink-600' : 'bg-pink-100 text-pink-700'
+                        }">
+                            ${item.num}
+                        </span>
+                        <div class="min-w-0">
+                            <div class="text-xs sm:text-sm font-bold truncate">${primaryLabel}</div>
+                            <div class="text-[11px] truncate ${isActive ? 'text-pink-100' : 'text-gray-400'}">${subLabel}</div>
+                        </div>
+                    </div>
+                    ${isLearned ? `
+                        <span class="shrink-0" title="Đã thuộc">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 ${isActive ? 'text-white' : 'text-pink-500'}"></i>
+                        </span>
+                    ` : ''}
+                `;
+                listEl.appendChild(btn);
+            });
+
+            lucide.createIcons();
+        }
+
+        function renderQuickPills() {
+            const container = document.getElementById('quick-pills');
+            container.innerHTML = '';
+            const source = activePart === 'part1' ? part1Data : part2Data;
+
+            source.forEach(item => {
+                const isActive = item.id === currentItemId;
+                const isLearned = learnedIds.includes(item.id);
+
+                const pill = document.createElement('button');
+                pill.onclick = () => loadItem(item.id);
+
+                if (activePart === 'part1') {
+                    pill.className = `px-3 py-1.5 rounded-xl font-display font-bold text-xs flex items-center gap-1.5 shrink-0 transition border ${
+                        isActive
+                            ? 'bg-pink-600 text-white border-pink-600 shadow-2xs'
+                            : isLearned
+                                ? 'bg-pink-100 text-pink-700 border-pink-300 hover:bg-pink-200'
+                                : 'bg-pink-50/70 text-charcoal hover:bg-pink-100 border-pink-100'
+                    }`;
+                    pill.innerHTML = `<span>${item.num}. ${item.titleEn}</span>`;
+                } else {
+                    pill.className = `w-8 h-8 rounded-xl font-display font-bold text-xs flex items-center justify-center shrink-0 transition border ${
+                        isActive
+                            ? 'bg-pink-600 text-white border-pink-600 shadow-2xs scale-105'
+                            : isLearned
+                                ? 'bg-pink-100 text-pink-700 border-pink-300 hover:bg-pink-200'
+                                : 'bg-pink-50/70 text-gray-600 hover:bg-pink-100 border-pink-100'
+                    }`;
+                    pill.textContent = item.num;
+                    pill.title = `Situation ${item.num}: ${item.shortTitle}`;
+                }
+
+                container.appendChild(pill);
+            });
+        }
+
+        // ==========================================
+        // BLUR / MEMORIZE TEXT FORMATTER
+        // ==========================================
+        function formatTextWithBlur(text, allowBlur = true) {
+            if (!blurMode || !allowBlur) return text;
+            return text.split(' ').map(word => {
+                const cleanWord = word.replace(/[^a-zA-Z]/g, '');
+                if (cleanWord.length >= 4) {
+                    return `<span class="blur-word" onclick="this.classList.toggle('revealed')">${word}</span>`;
+                }
+                return word;
+            }).join(' ');
+        }
+
+        // ==========================================
+        // LOAD ITEM CONTENT (PART 1 OR PART 2)
+        // ==========================================
+        function loadItem(id) {
+            stopSpeech();
+            currentItemId = id;
+
+            const contentEl = document.getElementById('lesson-content');
+            contentEl.innerHTML = '';
+
+            if (activePart === 'part1') {
+                const topic = part1Data.find(t => t.id === id) || part1Data[0];
+                currentItemId = topic.id;
+
+                document.getElementById('current-badge').textContent = `Part 1 • Topic ${topic.num}: ${topic.titleEn}`;
+                document.getElementById('category-badge').textContent = `${topic.titleVi} (${topic.questions.length} câu)`;
+
+                // Topic Header Banner
+                const headerBanner = document.createElement('div');
+                headerBanner.className = 'p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-pink-50 to-white border border-pink-200/80 flex flex-col gap-1.5';
+                headerBanner.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="font-display font-extrabold text-lg sm:text-xl text-pink-700">
+                            ${topic.num}. ${topic.titleEn} <span class="text-charcoal font-bold text-base sm:text-lg">– ${topic.titleVi}</span>
+                        </h2>
+                    </div>
+                    ${topic.note ? `
+                        <div class="mt-1 inline-flex items-center gap-2 text-xs sm:text-sm text-pink-700 bg-pink-100/80 px-3 py-1.5 rounded-xl font-medium">
+                            <i data-lucide="info" class="w-4 h-4 text-pink-600 shrink-0"></i>
+                            <span>${topic.note}</span>
+                        </div>
+                    ` : ''}
+                `;
+                contentEl.appendChild(headerBanner);
+
+                // Render each Question & Answer pair with separate Translate buttons
+                topic.questions.forEach((qa, idx) => {
+                    const qaCard = document.createElement('div');
+                    qaCard.className = 'rounded-2xl border border-pink-100 bg-white overflow-hidden shadow-2xs hover:border-pink-200 transition-all';
+
+                    const qTransId = `${topic.id}-q-${idx}`;
+                    const aTransId = `${topic.id}-a-${idx}`;
+                    const isTransVisible = showAllTranslations;
+
+                    qaCard.innerHTML = `
+                        <!-- Question Section -->
+                        <div class="p-4 sm:px-5 sm:py-4 bg-pink-50/60 border-b border-pink-100">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="flex-1 space-y-1">
+                                    <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-pink-200/80 text-pink-800">
+                                        Question
+                                    </span>
+                                    <p class="font-display font-bold text-sm sm:text-base text-charcoal leading-snug">
+                                        ${qa.qEn}
+                                    </p>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0 pt-0.5">
+                                    <button onclick="speakText(this, '${escapeQuotes(qa.qEn)}')" 
+                                            class="p-2 rounded-xl bg-white hover:bg-pink-100 text-pink-600 border border-pink-200/80 transition" 
+                                            title="Nghe câu hỏi">
+                                        <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                    <button onclick="toggleSingleTranslation('${qTransId}', this)" 
+                                            class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold transition border ${
+                                                isTransVisible 
+                                                    ? 'bg-pink-600 text-white border-pink-600' 
+                                                    : 'bg-white hover:bg-pink-100 text-pink-600 border-pink-200'
+                                            }" 
+                                            title="Dịch câu hỏi">
+                                        <i data-lucide="languages" class="w-3.5 h-3.5"></i>
+                                        <span>Dịch</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- Question Translation -->
+                            <div id="trans-${qTransId}" class="${isTransVisible ? 'block' : 'hidden'} mt-2.5 pt-2 border-t border-pink-200/60 text-xs sm:text-sm text-pink-800 bg-white/80 px-3 py-1.5 rounded-xl animate-fade-in flex items-start gap-2">
+                                <span class="text-pink-600 font-bold text-[11px] mt-0.5 shrink-0">VI:</span>
+                                <span>${qa.qVi}</span>
+                            </div>
+                        </div>
+
+                        <!-- Answer Section -->
+                        <div class="p-4 sm:px-5 sm:py-4 bg-white">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="flex-1 space-y-1">
+                                    <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-pink-50 text-pink-600 border border-pink-200">
+                                        Sample Answer
+                                    </span>
+                                    <p class="text-sm sm:text-[16px] leading-relaxed text-charcoal font-medium">
+                                        ${formatTextWithBlur(qa.aEn, true)}
+                                    </p>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0 pt-0.5">
+                                    <button onclick="speakText(this, '${escapeQuotes(qa.aEn)}')" 
+                                            class="p-2 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-600 transition" 
+                                            title="Nghe câu trả lời">
+                                        <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                    <button onclick="toggleSingleTranslation('${aTransId}', this)" 
+                                            class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold transition border ${
+                                                isTransVisible 
+                                                    ? 'bg-pink-600 text-white border-pink-600' 
+                                                    : 'bg-white hover:bg-pink-50 text-pink-600 border-pink-200'
+                                            }" 
+                                            title="Dịch câu trả lời">
+                                        <i data-lucide="languages" class="w-3.5 h-3.5"></i>
+                                        <span>Dịch</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- Answer Translation -->
+                            <div id="trans-${aTransId}" class="${isTransVisible ? 'block' : 'hidden'} mt-3 pt-2 border-t border-pink-100 text-xs sm:text-sm text-pink-800/95 bg-pink-50/75 px-3.5 py-2 rounded-xl animate-fade-in flex items-start gap-2">
+                                <span class="text-pink-600 font-bold text-[11px] mt-0.5 shrink-0">VI:</span>
+                                <span>${qa.aVi}</span>
+                            </div>
+                        </div>
+                    `;
+                    contentEl.appendChild(qaCard);
+                });
+
+                const idx = part1Data.findIndex(t => t.id === topic.id);
+                document.getElementById('btn-prev').disabled = (idx === 0);
+                document.getElementById('btn-next').disabled = (idx === part1Data.length - 1);
+
+            } else {
+                // PART 2
+                const lesson = part2Data.find(l => l.id === id) || part2Data[0];
+                currentItemId = lesson.id;
+
+                document.getElementById('current-badge').textContent = `Part 2 • Situation ${lesson.num}`;
+                document.getElementById('category-badge').textContent = lesson.category;
+
+                // 1. Situation Title Block
+                contentEl.appendChild(createPart2Block({
+                    id: `${lesson.id}-sit`,
+                    tag: 'Tình huống',
+                    tagColor: 'bg-pink-100 text-pink-700',
+                    containerStyle: 'bg-pink-50/60 border-pink-200/80',
+                    textClass: 'font-display font-bold text-base sm:text-lg text-charcoal',
+                    en: lesson.situationEn,
+                    vi: lesson.situationVi,
+                    allowBlur: false
+                }));
+
+                // 2. Best Choice Highlight Block
+                contentEl.appendChild(createPart2Block({
+                    id: `${lesson.id}-best`,
+                    tag: 'Lựa chọn tối ưu',
+                    tagColor: 'bg-pink-600 text-white',
+                    containerStyle: 'bg-gradient-to-r from-pink-100/80 to-pink-50/50 border-pink-300',
+                    textClass: 'font-display font-bold text-sm sm:text-base text-pink-700',
+                    en: lesson.bestChoiceEn,
+                    vi: lesson.bestChoiceVi,
+                    allowBlur: true
+                }));
+
+                // 3. Body Paragraphs
+                lesson.paragraphs.forEach((p, index) => {
+                    contentEl.appendChild(createPart2Block({
+                        id: `${lesson.id}-p-${index}`,
+                        tag: p.label,
+                        tagColor: 'bg-white text-pink-600 border border-pink-200',
+                        containerStyle: 'bg-white hover:bg-pink-50/30 border-pink-100',
+                        textClass: 'text-sm sm:text-[16px] leading-relaxed text-charcoal font-medium',
+                        en: p.en,
+                        vi: p.vi,
+                        allowBlur: true
+                    }));
+                });
+
+                const idx = part2Data.findIndex(l => l.id === lesson.id);
+                document.getElementById('btn-prev').disabled = (idx === 0);
+                document.getElementById('btn-next').disabled = (idx === part2Data.length - 1);
+            }
+
+            updateLearnedButtonUI();
+            renderSidebar();
+            renderQuickPills();
+            lucide.createIcons();
+        }
+
+        function createPart2Block({ id, tag, tagColor, containerStyle, textClass, en, vi, allowBlur }) {
+            const wrapper = document.createElement('div');
+            wrapper.className = `p-4 sm:p-5 rounded-2xl border transition-all ${containerStyle}`;
+
+            const isTransVisible = showAllTranslations;
+
+            wrapper.innerHTML = `
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex-1 space-y-1.5">
+                        <span class="inline-block px-2.5 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wider ${tagColor}">
+                            ${tag}
+                        </span>
+                        <p class="${textClass}">${formatTextWithBlur(en, allowBlur)}</p>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 shrink-0 pt-1">
+                        <button onclick="speakText(this, '${escapeQuotes(en)}')" 
+                                class="p-2 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-600 transition" 
+                                title="Nghe phát âm tiếng Anh">
+                            <i data-lucide="volume-2" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="toggleSingleTranslation('${id}', this)" 
+                                class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold transition border ${
+                                    isTransVisible 
+                                        ? 'bg-pink-600 text-white border-pink-600' 
+                                        : 'bg-white hover:bg-pink-50 text-pink-600 border-pink-200'
+                                }" 
+                                title="Hiện/Ẩn bản dịch tiếng Việt">
+                            <i data-lucide="languages" class="w-3.5 h-3.5"></i>
+                            <span>Dịch</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="trans-${id}" class="${isTransVisible ? 'block' : 'hidden'} mt-3 pt-2.5 border-t border-pink-200/60 text-xs sm:text-sm text-pink-800/95 bg-pink-50/75 px-3.5 py-2 rounded-xl animate-fade-in flex items-start gap-2">
+                    <span class="text-pink-600 font-bold text-[11px] mt-0.5 shrink-0">VI:</span>
+                    <span>${vi}</span>
+                </div>
+            `;
+            return wrapper;
+        }
+
+        function escapeQuotes(str) {
+            return str.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        }
+
+        // ==========================================
+        // TRANSLATION & BLUR CONTROLS
+        // ==========================================
+        function toggleSingleTranslation(id, btn) {
+            const transBox = document.getElementById(`trans-${id}`);
+            if (!transBox) return;
+            const isHidden = transBox.classList.contains('hidden');
+
+            if (isHidden) {
+                transBox.classList.remove('hidden');
+                btn.classList.remove('bg-white', 'hover:bg-pink-50', 'hover:bg-pink-100', 'text-pink-600', 'border-pink-200');
+                btn.classList.add('bg-pink-600', 'text-white', 'border-pink-600');
+            } else {
+                transBox.classList.add('hidden');
+                btn.classList.remove('bg-pink-600', 'text-white', 'border-pink-600');
+                btn.classList.add('bg-white', 'hover:bg-pink-50', 'text-pink-600', 'border-pink-200');
+            }
+        }
+
+        function toggleAllTranslations() {
+            showAllTranslations = !showAllTranslations;
+            const btnText = document.getElementById('trans-all-text');
+            btnText.textContent = showAllTranslations ? 'Ẩn tất cả dịch' : 'Dịch tất cả';
+            loadItem(currentItemId);
+        }
+
+        function toggleBlurMode() {
+            blurMode = !blurMode;
+            const btn = document.getElementById('btn-toggle-blur');
+            const btnText = document.getElementById('blur-btn-text');
+            const hint = document.getElementById('blur-hint');
+
+            if (blurMode) {
+                btn.classList.remove('bg-white', 'text-charcoal');
+                btn.classList.add('bg-pink-100', 'text-pink-700', 'border-pink-300');
+                btnText.textContent = 'Che chữ: Bật';
+                hint.classList.remove('hidden');
+            } else {
+                btn.classList.add('bg-white', 'text-charcoal');
+                btn.classList.remove('bg-pink-100', 'text-pink-700', 'border-pink-300');
+                btnText.textContent = 'Che chữ: Tắt';
+                hint.classList.add('hidden');
+            }
+            loadItem(currentItemId);
+        }
+
+        function revealAllBlurred() {
+            document.querySelectorAll('.blur-word').forEach(el => el.classList.add('revealed'));
+        }
+
+        // ==========================================
+        // TEXT-TO-SPEECH (TTS)
+        // ==========================================
+        function stopSpeech() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            document.querySelectorAll('.speaking-active').forEach(el => el.classList.remove('speaking-active'));
+        }
+
+        function speakText(btnElement, text) {
+            if (!('speechSynthesis' in window)) {
+                showToast('Trình duyệt của bạn không hỗ trợ đọc văn bản.');
+                return;
+            }
+
+            const wasActive = btnElement.classList.contains('speaking-active');
+            stopSpeech();
+            if (wasActive) return;
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.92;
+
+            btnElement.classList.add('speaking-active');
+            utterance.onend = () => btnElement.classList.remove('speaking-active');
+            utterance.onerror = () => btnElement.classList.remove('speaking-active');
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function speakFullCurrent() {
+            const btn = document.getElementById('btn-speak-all');
+            if (activePart === 'part1') {
+                const topic = part1Data.find(t => t.id === currentItemId);
+                if (!topic) return;
+                const fullText = topic.questions.map(q => `${q.qEn.replace(/^\d+\.\s*/, '')} ${q.aEn}`).join(' ... ');
+                speakText(btn, fullText);
+            } else {
+                const lesson = part2Data.find(l => l.id === currentItemId);
+                if (!lesson) return;
+                const fullText = [
+                    lesson.bestChoiceEn.replace('Best choice:', ''),
+                    ...lesson.paragraphs.map(p => p.en)
+                ].join('. ');
+                speakText(btn, fullText);
+            }
+        }
+
+        // ==========================================
+        // NAVIGATION & PROGRESS TRACKING
+        // ==========================================
+        function navigateItem(step) {
+            const source = activePart === 'part1' ? part1Data : part2Data;
+            const idx = source.findIndex(item => item.id === currentItemId);
+            const nextIdx = idx + step;
+            if (nextIdx >= 0 && nextIdx < source.length) {
+                loadItem(source[nextIdx].id);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function toggleLearnedCurrent() {
+            const idx = learnedIds.indexOf(currentItemId);
+            const label = activePart === 'part1' 
+                ? part1Data.find(t => t.id === currentItemId)?.titleEn 
+                : `Situation ${part2Data.find(l => l.id === currentItemId)?.num}`;
+
+            if (idx === -1) {
+                learnedIds.push(currentItemId);
+                showToast(`Đã đánh dấu thuộc: ${label} 🌸`);
+            } else {
+                learnedIds.splice(idx, 1);
+                showToast(`Đã bỏ đánh dấu: ${label}`);
+            }
+
+            localStorage.setItem('speaking_v2_learned_ids', JSON.stringify(learnedIds));
+            updateLearnedButtonUI();
+            updateOverallProgressUI();
+            renderSidebar();
+            renderQuickPills();
+        }
+
+        function updateLearnedButtonUI() {
+            const btn = document.getElementById('btn-mark-learned');
+            const isLearned = learnedIds.includes(currentItemId);
+
+            if (isLearned) {
+                btn.className = 'flex items-center gap-2 px-5 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition shadow-xs bg-pink-600 text-white hover:bg-pink-700';
+                btn.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Đã thuộc mục này</span>`;
+            } else {
+                btn.className = 'flex items-center gap-2 px-5 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition shadow-2xs bg-white text-pink-600 border-2 border-pink-300 hover:bg-pink-50';
+                btn.innerHTML = `<i data-lucide="circle" class="w-4 h-4"></i><span>Đánh dấu đã thuộc</span>`;
+            }
+            lucide.createIcons();
+        }
+
+        function updateOverallProgressUI() {
+            const total = part1Data.length + part2Data.length; // 9 + 18 = 27
+            const count = learnedIds.length;
+            const percent = Math.round((count / total) * 100);
+
+            document.getElementById('overall-progress-text').textContent = `Đã thuộc: ${count}/${total}`;
+            document.getElementById('overall-progress-bar').style.width = `${percent}%`;
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
